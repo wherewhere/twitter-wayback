@@ -131,7 +131,7 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                                 type: string,
                                 url: string,
                                 variants?: {
-                                    bit_rate: number,
+                                    bit_rate?: number,
                                     url: string
                                 }[]
                             }[],
@@ -201,7 +201,7 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                                 case "animated_gif":
                                     const variants = item.variants;
                                     if (Array.isArray(variants)) {
-                                        const variant = variants.sort((a, b) => b.bit_rate - a.bit_rate)[0];
+                                        const variant = variants.sort((a, b) => (b.bit_rate || 0) - (a.bit_rate || 0))[0];
                                         if (variant) {
                                             mediaList.value.push({
                                                 type: item.type,

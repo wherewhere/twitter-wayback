@@ -1,6 +1,6 @@
 <template>
     <dialog ref="dialog">
-        <div class="dialog-space" contract7Present:CornerRadius="{ThemeResource OverlayCornerRadius}">
+        <div class="dialog-space">
             <div class="content-scroll-viewer">
                 <div>
                     <div class="title">
@@ -13,17 +13,17 @@
             </div>
             <div class="command-space">
                 <button v-if="PrimaryButtonText" @click="() => close('Primary')"
-                    :class="['primary-button', getBottonStyle('Primary', DefaultButton)]"
+                    :class="['primary-button', getButtonStyle('Primary', DefaultButton)]"
                     :disabled="!IsPrimaryButtonEnabled">
                     {{ PrimaryButtonText }}
                 </button>
                 <button v-if="SecondaryButtonText" @click="() => close('Secondary')"
-                    :class="['secondary-button', getBottonStyle('Secondary', DefaultButton)]"
+                    :class="['secondary-button', getButtonStyle('Secondary', DefaultButton)]"
                     :disabled="!IsSecondaryButtonEnabled">
                     {{ SecondaryButtonText }}
                 </button>
                 <button v-if="CloseButtonText" @click="() => close('None')"
-                    :class="['close-button', getBottonStyle('Close', DefaultButton)]">
+                    :class="['close-button', getButtonStyle('Close', DefaultButton)]">
                     {{ CloseButtonText }}
                 </button>
             </div>
@@ -32,9 +32,10 @@
 </template>
 
 <script lang="ts" setup>
-import { useTemplateRef } from "vue";
+import { onMounted, useTemplateRef } from "vue";
+import { dialogPolyfillAsync, isDialogElementSupported } from "../helpers/polyfills";
 
-type ContentDialogResult = "None" | "Primary" | "Secondary";
+export type ContentDialogResult = "None" | "Primary" | "Secondary";
 const {
     DefaultButton = "None",
     PrimaryButtonText,
@@ -51,11 +52,14 @@ const {
     CloseButtonText?: string;
 }>();
 
-function getBottonStyle(currentButton: Exclude<ContentDialogResult, "None"> | "Close", defaultButton: ContentDialogResult | "Close") {
+function getButtonStyle(currentButton: Exclude<ContentDialogResult, "None"> | "Close", defaultButton: ContentDialogResult | "Close") {
     return currentButton === defaultButton ? "accent" : undefined;
 }
 
 const dialog = useTemplateRef("dialog");
+if (!isDialogElementSupported) {
+    onMounted(() => dialogPolyfillAsync(dialog.value!));
+}
 
 function close(result: ContentDialogResult) {
     dialog.value!.close(result);
@@ -65,8 +69,8 @@ function showAsync() {
     return new Promise<ContentDialogResult>(resolve => {
         dialog.value!.showModal();
         dialog.value!.addEventListener("close", ev => {
-            const target = ev.target;
-            if (target instanceof HTMLDialogElement) {
+            const target = ev.target as HTMLDialogElement;
+            if (target) {
                 resolve(target.returnValue as ContentDialogResult);
             }
         });

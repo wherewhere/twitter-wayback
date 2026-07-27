@@ -51,10 +51,19 @@ dialog {
         min-height: 0;
     }
 
-    &::backdrop {
+    &::backdrop,
+    &+:deep(.backdrop) {
         opacity: 0;
         background: $content-dialog-smoke-fill;
         transition: opacity $control-faster-animation-duration linear;
+    }
+
+    &+:deep(.backdrop) {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
     }
 
     &[open] {
@@ -67,7 +76,8 @@ dialog {
             opacity: 1;
         }
 
-        &::backdrop {
+        &::backdrop,
+        &+:deep(.backdrop) {
             opacity: 1;
 
             @starting-style {
