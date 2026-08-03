@@ -42,6 +42,11 @@ export default defineConfig({
                 pluginTimings: false,
             },
             output: {
+                assetFileNames: chunkInfo =>
+                    chunkInfo.names.includes("index.css")
+                        ? "assets/[name]-[hash].[ext]"
+                        : "assets/css/[name]-[hash].[ext]",
+                chunkFileNames: "assets/js/[name]-[hash].js",
                 codeSplitting: {
                     groups: [{
                         name: "runtime-core",

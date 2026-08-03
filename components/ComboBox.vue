@@ -70,7 +70,7 @@ $max-dropdown-height: 504px;
             }
 
             &::picker(select) {
-                //opacity: 0;
+                opacity: 0;
                 appearance: base-select;
                 max-height: $max-dropdown-height;
                 color: $combobox-dropdown-foreground;
@@ -80,14 +80,14 @@ $max-dropdown-height: 504px;
                 padding: $combobox-dropdown-content-margin;
                 box-shadow: 0 0 16px rgba(0, 0, 0, .14);
                 transition: opacity colors.$control-faster-animation-duration linear;
+            }
 
-                //&:popover-open {
-                //    opacity: 1;
+            &:open::picker(select) {
+                opacity: 1;
 
-                //    @starting-style {
-                //        opacity: 0;
-                //    }
-                //}
+                @starting-style {
+                    opacity: 0;
+                }
             }
         }
 

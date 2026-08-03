@@ -234,6 +234,15 @@ const type = ref<PostType>({
     media: undefined
 });
 
+function setSeoMeta(username: string) {
+    meta.patch({
+        // Basic SEO
+        title: username ? `${username} | ${name}` : name,
+        // Open Graph
+        ogTitle: username || name
+    });
+}
+
 let hashChanged = false;
 function getSettings() {
     if (hashChanged) {
@@ -245,14 +254,7 @@ function getSettings() {
         const params = new URLSearchParams(hash);
         if (params.has("user")) {
             username.value = params.get("user")!;
-            meta.patch({
-                // Basic SEO
-                title: username.value ? `${username.value} | ${name}` : name,
-
-                // Open Graph
-                ogTitle: username.value || name,
-                ogSiteName: name
-            });
+            setSeoMeta(username.value);
         }
         if (params.has("sort")) {
             sortOrder.value = params.get("sort") as "oldest" | "newest";
@@ -345,14 +347,7 @@ function setSettings() {
         settings.excludes = excludes.join(',');
     }
     window.location.hash = new URLSearchParams(settings).toString();
-    meta.patch({
-        // Basic SEO
-        title: username.value ? `${username.value} | ${name}` : name,
-
-        // Open Graph
-        ogTitle: username.value || name,
-        ogSiteName: name
-    });
+    setSeoMeta(username.value);
 }
 
 addEventListener("hashchange", getSettings);

@@ -7,6 +7,16 @@
 <style lang="scss" scoped>
 @use "../styles/colors";
 
+$combobox-item-background: colors.$subtle-fill-color-transparent;
+$combobox-item-background-pressed: colors.$subtle-fill-color-tertiary;
+$combobox-item-background-pointer-over: colors.$subtle-fill-color-secondary;
+$combobox-item-background-disabled: colors.$subtle-fill-color-disabled;
+$combobox-item-background-selected: colors.$subtle-fill-color-secondary;
+$combobox-item-background-selected-unfocused: colors.$subtle-fill-color-tertiary;
+$combobox-item-background-selected-pressed: colors.$subtle-fill-color-secondary;
+$combobox-item-background-selected-pointer-over: colors.$subtle-fill-color-tertiary;
+$combobox-item-background-selected-disabled: colors.$subtle-fill-color-secondary;
+
 $combobox-item-pill-fill: colors.$accent-fill-color-default;
 $combobox-item-pill-height: 16px;
 $combobox-item-pill-width: 3px;
@@ -19,6 +29,35 @@ $combobox-item-scale-animation-duration: colors.$control-fast-animation-duration
     option {
         position: relative;
         min-block-size: auto;
+        background: $combobox-item-background;
+
+        &:not(:disabled):hover {
+            background: $combobox-item-background-pointer-over;
+        }
+
+        &:not(:disabled):active {
+            background: $combobox-item-background-pressed;
+        }
+
+        &:disabled {
+            background: $combobox-item-background-disabled;
+        }
+
+        &:not(:disabled):checked {
+            background: $combobox-item-background-selected;
+        }
+
+        &:not(:disabled):checked:hover {
+            background: $combobox-item-background-selected-pointer-over;
+        }
+
+        &:not(:disabled):checked:active {
+            background: $combobox-item-background-selected-pressed;
+        }
+
+        &:disabled:checked {
+            background: $combobox-item-background-selected-disabled;
+        }
 
         &::checkmark {
             content: '';
