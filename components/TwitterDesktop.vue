@@ -6,7 +6,7 @@
 
 <style lang="scss" scoped>
 @use "../styles/colors.scss";
-@use "../styles/twitter_desktop" as *;
+@use "../styles/twitter/desktop" as *;
 @use "../styles/wayback" as *;
 
 .tweet-desktop-container {

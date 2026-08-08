@@ -25,6 +25,7 @@ import vCheckSolt from "../directives/checkSolt";
 
 <style lang="scss" scoped>
 @use "../styles/colors";
+@use "../styles/container";
 
 $settings-card-description-font-size: colors.$caption-text-block-font-size;
 $settings-card-header-icon-max-size: 20px;
@@ -69,7 +70,7 @@ $settings-card-vertical-header-content-spacing: 8px 0 0 0;
         text-decoration: inherit;
     }
 
-    @media (max-width: 600px) {
+    @include container.container(max-width, 476px) {
         flex-flow: column;
         justify-content: normal;
         align-items: normal;

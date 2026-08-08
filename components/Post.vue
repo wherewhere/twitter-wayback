@@ -77,14 +77,28 @@ const card = useTemplateRef<HTMLElement>("card");
 const element = ref<Node | null>(null);
 const container = shallowRef<Component | string>("div");
 
-function changeUrl(content: Element) {
-    const hrefs = content.querySelectorAll("[href]");
-    for (const href of hrefs) {
-        const original = href.getAttribute("href");
-        if (original?.startsWith("/web/")) {
-            href.setAttribute("href", `https://web.archive.org${original}`);
+function changeUrl<T extends Element | null>(content: T) {
+    if (content) {
+        const hrefs = content.querySelectorAll("[href]");
+        for (const href of hrefs) {
+            const original = href.getAttribute("href");
+            if (original?.startsWith("/web/")) {
+                href.setAttribute("href", `https://web.archive.org${original}`);
+            }
         }
     }
+    return content;
+}
+
+function addLazyLoad<T extends Element>(content: T) {
+    const medias: NodeListOf<HTMLImageElement | HTMLIFrameElement> = content.querySelectorAll("img, iframe, video, audio");
+    for (const media of medias) {
+        const src = media.src;
+        if (src && !src.startsWith("data:")) {
+            media.loading = "lazy";
+        }
+    }
+    return content;
 }
 
 const hasMedia = shallowRef<boolean>();
@@ -112,9 +126,8 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
     if (mimetype === "application/json") {
         const html = await fetch(wayback).then(res => res.text());
         const document = new DOMParser().parseFromString(html, "text/html");
-        const content = document.getElementById("nonjsonview");
+        const content = changeUrl(document.getElementById("nonjsonview"));
         if (content) {
-            changeUrl(content);
             container.value = Twitter;
             const json = document.querySelector("#jsonview pre")?.textContent;
             if (json) {
@@ -217,28 +230,26 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                 }
                 catch { }
             }
-            element.value = content;
+            element.value = addLazyLoad(content);
             return true;
         }
     }
     else {
         const html = await fetch(wayback).then(res => res.text());
         const document = new DOMParser().parseFromString(html, "text/html");
-        const content = document.querySelector(".original-permalink-page");
+        const content = changeUrl(document.querySelector(".original-permalink-page"));
         if (content) {
-            changeUrl(content);
             container.value = TwitterDesktop;
             hasMedia.value = !!content.querySelector(".AdaptiveMedia");
-            element.value = content;
+            element.value = addLazyLoad(content);
             return true;
         }
         else {
-            const content = document.querySelector("main");
+            const content = changeUrl(document.querySelector("main"));
             if (content) {
-                changeUrl(content);
                 container.value = TwitterMobile;
                 hasMedia.value = !!content.querySelector("div[aria-label='Image']");
-                element.value = content;
+                element.value = addLazyLoad(content);
                 return true;
             }
         }

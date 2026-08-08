@@ -142,7 +142,7 @@
                 </SettingsExpander>
             </div>
         </ContentDialog>
-        <main>
+        <main style="container-type: inline-size;">
             <svg v-if="isLoading" class="refresh-ring" width="16" height="16" viewBox="0 0 16 16">
                 <circle class="indeterminate-indicator" cx="8px" cy="8px" r="7px"></circle>
             </svg>

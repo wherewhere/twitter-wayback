@@ -5,7 +5,7 @@
 </template>
 
 <style lang="scss" scoped>
-@use "../styles/twitter_mobile" as *;
+@use "../styles/twitter/mobile" as *;
 @use "../styles/wayback" as *;
 
 .tweet-mobile-container {
