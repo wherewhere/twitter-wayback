@@ -20,12 +20,12 @@
 </template>
 
 <script lang="ts" setup>
-import vCheckSolt from "../directives/checkSolt";
+import vCheckSolt from "../../directives/checkSolt";
 </script>
 
 <style lang="scss" scoped>
-@use "../styles/colors";
-@use "../styles/container";
+@use "../../styles/colors";
+@use "../../styles/container";
 
 $settings-card-description-font-size: colors.$caption-text-block-font-size;
 $settings-card-header-icon-max-size: 20px;

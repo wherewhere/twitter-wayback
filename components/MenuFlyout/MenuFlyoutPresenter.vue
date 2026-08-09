@@ -1,11 +1,15 @@
 <template>
-    <div class="menu-flyout-presenter">
+    <ListView class="menu-flyout-presenter">
         <slot></slot>
-    </div>
+    </ListView>
 </template>
 
+<script lang="ts" setup>
+import ListView from "../ListView/ListView.vue";
+</script>
+
 <style lang="scss" scoped>
-@use "../styles/colors.scss";
+@use "../../styles/colors.scss";
 
 $menu-flyout-presenter-background: colors.$solid-background-fill-color-tertiary;
 $menu-flyout-presenter-border-brush: colors.$surface-stroke-color-flyout;
@@ -25,6 +29,6 @@ $menu-flyout-theme-min-height: 32px;
     box-shadow: 0 8px 16px rgba(0, 0, 0, .14);
     padding: $menu-flyout-presenter-theme-padding;
     border-radius: colors.$overlay-corner-radius;
-    z-index: 11;
+    z-index: 10000;
 }
 </style>

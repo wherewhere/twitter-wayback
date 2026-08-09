@@ -1,13 +1,49 @@
 <template>
     <div class="container" v-show="isShow" ref="card">
-        <component :is="container">
-            <NodeHost v-if="element" :element="element" />
-            <div v-else style="padding: 12px 16px">
-                <a :href="post.wayback" target="_blank" rel="noopener noreferrer">
-                    {{ post.original }}
-                </a>
+        <FadeTransition>
+            <div v-if="showInfo || !element" style="padding: 12px 16px">
+                <div>
+                    <a :href="post.original" target="_blank" rel="noopener noreferrer">
+                        {{ post.original }}
+                    </a>
+                </div>
+                <div v-if="status" class="status">
+                    Status:
+                    <FadeTransition>
+                        <ProgressRing v-if="status === 'loading'" class="refresh-ring" />
+                        <DismissCircle12Filled v-else-if="status === 'error'" class="error-icon" />
+                        <CheckmarkCircle12Filled v-else-if="status === 'success'" class="success-icon" />
+                    </FadeTransition>
+                </div>
+                <div>
+                    <output v-if="error" class="error">
+                        {{ error }}
+                    </output>
+                </div>
+                <div>Waybacks: {{ post.groupcount }}</div>
+                <ListView class="post-list">
+                    <ListViewItem class="post-list-item" v-for="post in getList()" :key="post.timestamp"
+                        :selected="post.selected" @click="switchPost(post)">
+                        <div>
+                            <div>
+                                <Time v-if="post.timestamp.length === 14" :title="post.timestamp"
+                                    :date="getTime(post.timestamp)" />
+                                <span v-else>{{ post.timestamp }}</span>
+                            </div>
+                            <div class="mime">{{ post.mimetype }}</div>
+                        </div>
+                        <a class="button icon-button" :href="post.wayback" target="_blank" rel="noopener noreferrer">
+                            <ExpandUpRight16Regular />
+                        </a>
+                    </ListViewItem>
+                </ListView>
             </div>
-        </component>
+            <FadeTransition v-else>
+                <component :is="container">
+                    <NodeHost :element="element" />
+                </component>
+            </FadeTransition>
+        </FadeTransition>
         <MenuFlyout :host="card!" :checker="checker">
             <MenuFlyoutItem :icon="ArrowClockwise16Regular" text="Refresh" @click="refresh" />
             <MenuFlyoutItem :icon="Copy16Regular" text="Copy URL" @click="copy" />
@@ -22,6 +58,8 @@
                     :title="list.url" :href="`https://web.archive.org/save/_embed/${list.url}`" target="_blank"
                     rel="noopener noreferrer" />
             </MenuFlyoutSubItem>
+            <MenuFlyoutItem v-if="element" :icon="showInfo ? ContactCardGeneric16Regular : Info16Regular"
+                :text="showInfo ? 'Tweet' : 'Information'" @click="showInfo = !showInfo" />
         </MenuFlyout>
     </div>
 </template>
@@ -29,13 +67,21 @@
 <script lang="ts" setup>
 import "../types";
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef, useTemplateRef, type Component } from "vue";
-import type { WaybackItem } from "../helpers/wayback";
+import { WaybackItem } from "../helpers/wayback";
+import Time from "./Time.vue";
 import NodeHost from "./NodeHost.vue";
 import EmptyHost from "./EmptyHost.vue";
-import MenuFlyout from "./MenuFlyout.vue";
-import MenuFlyoutItem from "./MenuFlyoutItem.vue";
-import MenuFlyoutSubItem from "./MenuFlyoutSubItem.vue";
-import MenuFlyoutSeparator from "./MenuFlyoutSeparator.vue";
+import FadeTransition from "./FadeTransition.vue";
+import MenuFlyout from "./MenuFlyout/MenuFlyout.vue";
+import MenuFlyoutItem from "./MenuFlyout/MenuFlyoutItem.vue";
+import MenuFlyoutSubItem from "./MenuFlyout/MenuFlyoutSubItem.vue";
+import MenuFlyoutSeparator from "./MenuFlyout/MenuFlyoutSeparator.vue";
+import ListView from "./ListView/ListView.vue";
+import ListViewItem from "./ListView/ListViewItem.vue";
+import ProgressRing from "./ProgressRing.vue";
+import DismissCircle12Filled from "@fluentui/svg-icons/icons/dismiss_circle_12_filled.svg?component";
+import CheckmarkCircle12Filled from "@fluentui/svg-icons/icons/checkmark_circle_12_filled.svg?component";
+import ExpandUpRight16Regular from "@fluentui/svg-icons/icons/expand_up_right_16_regular.svg?component";
 import ArrowClockwise16Regular from "@fluentui/svg-icons/icons/arrow_clockwise_16_regular.svg?component";
 import ArchiveArrowBack16Regular from "@fluentui/svg-icons/icons/archive_arrow_back_16_regular.svg?component";
 import Copy16Regular from "@fluentui/svg-icons/icons/copy_16_regular.svg?component";
@@ -44,19 +90,21 @@ import Person16Regular from "@fluentui/svg-icons/icons/person_16_regular.svg?com
 import Image16Regular from "@fluentui/svg-icons/icons/image_16_regular.svg?component";
 import Video16Regular from "@fluentui/svg-icons/icons/video_16_regular.svg?component";
 import Gif16Regular from "@fluentui/svg-icons/icons/gif_16_regular.svg?component";
+import Info16Regular from "@fluentui/svg-icons/icons/info_16_regular.svg?component";
+import ContactCardGeneric16Regular from "@fluentui/svg-icons/icons/contact_card_generic_16_regular.svg?component";
 
 const Twitter = defineAsyncComponent({
-    loader: () => import("./Twitter.vue"),
+    loader: () => import("./Twitter/TwitterCard.vue"),
     loadingComponent: EmptyHost,
     delay: 83
 });
 const TwitterDesktop = defineAsyncComponent({
-    loader: () => import("./TwitterDesktop.vue"),
+    loader: () => import("./Twitter/TwitterDesktop.vue"),
     loadingComponent: EmptyHost,
     delay: 83
 });
 const TwitterMobile = defineAsyncComponent({
-    loader: () => import("./TwitterMobile.vue"),
+    loader: () => import("./Twitter/TwitterMobile.vue"),
     loadingComponent: EmptyHost,
     delay: 83
 });
@@ -75,7 +123,10 @@ const { post, type } = defineProps<{
 
 const card = useTemplateRef<HTMLElement>("card");
 const element = ref<Node | null>(null);
-const container = shallowRef<Component | string>("div");
+const container = shallowRef<Component>(EmptyHost);
+const showInfo = shallowRef<boolean>(true);
+const status = shallowRef<"loading" | "success" | "error">();
+const error = shallowRef<unknown>();
 
 function changeUrl<T extends Element | null>(content: T) {
     if (content) {
@@ -101,6 +152,16 @@ function addLazyLoad<T extends Element>(content: T) {
     return content;
 }
 
+function getTime(timestamp: string) {
+    const year = parseInt(timestamp.substring(0, 4));
+    const month = parseInt(timestamp.substring(4, 6)) - 1;
+    const day = parseInt(timestamp.substring(6, 8));
+    const hour = parseInt(timestamp.substring(8, 10));
+    const minute = parseInt(timestamp.substring(10, 12));
+    const second = parseInt(timestamp.substring(12, 14));
+    return new Date(Date.UTC(year, month, day, hour, minute, second));
+}
+
 const hasMedia = shallowRef<boolean>();
 const isReply = shallowRef<boolean>();
 const isRetweet = shallowRef<boolean>();
@@ -120,6 +181,33 @@ function getMediaIcon(type: string) {
     }
 }
 
+type twitter = {
+    data: {
+        created_at: string,
+        referenced_tweets?: {
+            type: string
+        }[]
+    },
+    includes: {
+        media?: {
+            type: string,
+            url: string,
+            variants?: {
+                bit_rate?: number,
+                url: string
+            }[]
+        }[],
+        users: {
+            username: string,
+            profile_image_url: string
+        }[]
+    }
+}
+
+function isTwitter(json: any): json is twitter {
+    return "data" in json && "includes" in json;
+}
+
 async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: string }) {
     usersList.value = [];
     mediaList.value = [];
@@ -132,46 +220,114 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
             const json = document.querySelector("#jsonview pre")?.textContent;
             if (json) {
                 try {
-                    type twitter = {
-                        data: {
-                            created_at: string,
-                            referenced_tweets?: {
-                                type: string
-                            }[]
-                        },
-                        includes: {
-                            media?: {
-                                type: string,
-                                url: string,
-                                variants?: {
-                                    bit_rate?: number,
-                                    url: string
-                                }[]
-                            }[],
-                            users: {
-                                username: string,
-                                profile_image_url: string
-                            }[]
+                    const post: twitter = JSON.parse(json);
+                    if (isTwitter(post)) {
+                        const { data, includes } = post;
+                        const media = includes?.media;
+                        hasMedia.value = !!media?.length;
+                        if (data) {
+                            isReply.value = !!data.referenced_tweets?.some(tweet => tweet.type === "replied_to");
+                            isRetweet.value = !!data.referenced_tweets?.some(tweet => tweet.type === "retweeted");
+                            isQuoted.value = !!data.referenced_tweets?.some(tweet => tweet.type === "quoted");
+                            const dateString = data.created_at;
+                            if (typeof dateString === "string") {
+                                const date = new Date(dateString);
+                                const parentDate = content.querySelector<HTMLAnchorElement>("#parentdate");
+                                if (parentDate) {
+                                    parentDate.innerText = date.toString();
+                                    parentDate.href = wayback;
+                                }
+                            }
+                        }
+                        const users = includes?.users;
+                        if (Array.isArray(users)) {
+                            for (const item of users) {
+                                usersList.value.push({
+                                    username: item.username,
+                                    avatar: item.profile_image_url
+                                });
+                            }
+                        }
+                        if (Array.isArray(media)) {
+                            let count = 0;
+                            for (const item of media) {
+                                switch (item.type) {
+                                    case "photo":
+                                        function changeUrl(url: string) {
+                                            const index = url.lastIndexOf('.');
+                                            if (index !== -1) {
+                                                url = url.substring(0, index);
+                                            }
+                                            return `${url}?name=orig&format=jpg`;
+                                        }
+                                        mediaList.value.push({
+                                            type: "photo",
+                                            title: `Photo ${++count}`,
+                                            url: changeUrl(item.url)
+                                        });
+                                        break;
+                                    case "video":
+                                    case "animated_gif":
+                                        const variants = item.variants;
+                                        if (Array.isArray(variants)) {
+                                            const variant = variants.sort((a, b) => (b.bit_rate || 0) - (a.bit_rate || 0))[0];
+                                            if (variant) {
+                                                mediaList.value.push({
+                                                    type: item.type,
+                                                    title: `${item.type === "video" ? "Video" : "GIF"} ${++count}`,
+                                                    url: variant.url
+                                                });
+                                            }
+                                        }
+                                        break;
+                                }
+                            }
                         }
                     }
-                    const post: twitter = JSON.parse(json);
-                    const includes = post.includes;
-                    const media = includes?.media;
-                    hasMedia.value = !!media?.length;
-                    const data = post.data;
-                    if (data) {
-                        isReply.value = !!data.referenced_tweets?.some(tweet => tweet.type === "replied_to");
-                        isRetweet.value = !!data.referenced_tweets?.some(tweet => tweet.type === "retweeted");
-                        isQuoted.value = !!data.referenced_tweets?.some(tweet => tweet.type === "quoted");
-                        const dateString = data.created_at;
-                        if (typeof dateString === "string") {
-                            const date = new Date(dateString);
+                    else {
+                        type twitter_legacy = {
+                            created_at: string,
+                            extended_tweet?: {
+                                extended_entities?: {
+                                    media?: {
+                                        media_url: string,
+                                        type: string
+                                    }[]
+                                }
+                            },
+                            in_reply_to_status_id: number | null,
+                            is_quote_status: boolean,
+                            retweeted: boolean,
+                            user: {
+                                profile_image_url: string,
+                                screen_name: string
+                            }
+                        }
+                        const legacy: twitter_legacy = post;
+                        const {
+                            created_at,
+                            extended_tweet,
+                            in_reply_to_status_id,
+                            is_quote_status,
+                            retweeted,
+                            user
+                        } = legacy;
+                        hasMedia.value = !!extended_tweet?.extended_entities?.media?.length;
+                        isReply.value = !!in_reply_to_status_id;
+                        isRetweet.value = retweeted;
+                        isQuoted.value = is_quote_status;
+                        if (typeof created_at === "string") {
+                            const date = new Date(created_at);
                             const parentDate = content.querySelector<HTMLAnchorElement>("#parentdate");
                             if (parentDate) {
                                 parentDate.innerText = date.toString();
                                 parentDate.href = wayback;
                             }
                         }
+                        usersList.value.push({
+                            username: user.screen_name,
+                            avatar: user.profile_image_url
+                        });
                     }
                     const scripts = content.querySelectorAll<HTMLScriptElement>(".embedded-tweet-container script");
                     if (scripts) {
@@ -180,50 +336,6 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                             if (code) {
                                 const func = new Function("document", code);
                                 func(document);
-                            }
-                        }
-                    }
-                    const users = includes?.users;
-                    if (Array.isArray(users)) {
-                        for (const item of users) {
-                            usersList.value.push({
-                                username: item.username,
-                                avatar: item.profile_image_url
-                            });
-                        }
-                    }
-                    if (Array.isArray(media)) {
-                        let count = 0;
-                        for (const item of media) {
-                            switch (item.type) {
-                                case "photo":
-                                    function changeUrl(url: string) {
-                                        const index = url.lastIndexOf('.');
-                                        if (index !== -1) {
-                                            url = url.substring(0, index);
-                                        }
-                                        return `${url}?name=orig&format=jpg`;
-                                    }
-                                    mediaList.value.push({
-                                        type: "photo",
-                                        title: `Photo ${++count}`,
-                                        url: changeUrl(item.url)
-                                    });
-                                    break;
-                                case "video":
-                                case "animated_gif":
-                                    const variants = item.variants;
-                                    if (Array.isArray(variants)) {
-                                        const variant = variants.sort((a, b) => (b.bit_rate || 0) - (a.bit_rate || 0))[0];
-                                        if (variant) {
-                                            mediaList.value.push({
-                                                type: item.type,
-                                                title: `${item.type === "video" ? "Video" : "GIF"} ${++count}`,
-                                                url: variant.url
-                                            });
-                                        }
-                                    }
-                                    break;
                             }
                         }
                     }
@@ -254,6 +366,7 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
             }
         }
     }
+    return false;
 }
 
 function matches(expected: boolean | undefined, actual: boolean | undefined) {
@@ -271,41 +384,103 @@ function copy() {
     return navigator.clipboard.writeText(post.original);
 }
 
-async function refresh() {
+async function getTwitterPosts(post: InstanceType<typeof WaybackItem>) {
+    const data = await post.fetch();
+    if (Array.isArray(data)) {
+        const result: InstanceType<typeof WaybackItem>[] = [];
+        for (const item of data.slice(1)) {
+            if (Array.isArray(item)) {
+                const [original, mimetype, timestamp, groupcount] = item;
+                const split = original.split('/').filter(x => !!x);
+                if (split.length === 5 && !isNaN(+split.pop()!)) {
+                    result.push(new WaybackItem(original, mimetype, timestamp, groupcount));
+                }
+            }
+        }
+        return result;
+    }
+}
+
+const list = shallowRef<InstanceType<typeof WaybackItem>[]>();
+function getList() {
+    return list.value?.length ? list.value : [post];
+}
+
+async function refreshAsync() {
     if (post.groupcount > 1) {
         try {
             const data = await post.fetch();
             if (Array.isArray(data)) {
-                const json = data.filter(x => x[1] === "application/json");
-                for (const [original, mimetype, timestamp] of json) {
-                    try {
-                        const wayback = `https://web.archive.org/web/${timestamp}if_/${original}`;
-                        if (await getCardAsync({ wayback, mimetype })) {
-                            post.timestamp = timestamp;
-                            return;
+                const result = list.value = await getTwitterPosts(post);
+                if (result?.length) {
+                    const json = result.filter(x => x.mimetype === "application/json");
+                    for (const item of json) {
+                        try {
+                            const { original, mimetype, timestamp } = item;
+                            const wayback = `https://web.archive.org/web/${timestamp}if_/${original}`;
+                            if (await getCardAsync({ wayback, mimetype })) {
+                                post.timestamp = timestamp;
+                                return item.selected = true;
+                            }
                         }
+                        catch { }
                     }
-                    catch { }
-                }
-                const html = data.filter(x => x[1] === "text/html");
-                for (const [original, mimetype, timestamp] of html) {
-                    try {
-                        const wayback = `https://web.archive.org/web/${timestamp}if_/${original}`;
-                        if (await getCardAsync({ wayback, mimetype })) {
-                            post.timestamp = timestamp;
-                            return;
+                    const html = result.filter(x => x.mimetype === "text/html");
+                    for (const item of html) {
+                        try {
+                            const { original, mimetype, timestamp } = item;
+                            const wayback = `https://web.archive.org/web/${timestamp}if_/${original}`;
+                            if (await getCardAsync({ wayback, mimetype })) {
+                                post.timestamp = timestamp;
+                                return item.selected = true;
+                            }
                         }
+                        catch { }
                     }
-                    catch { }
+                    return false;
                 }
             }
         }
-        catch {
-            getCardAsync(post);
+        catch { }
+    }
+    return getCardAsync(post);
+}
+
+async function refresh() {
+    try {
+        if (status.value === "loading") { return; }
+        status.value = "loading";
+        if (await refreshAsync()) {
+            showInfo.value = false;
+            status.value = "success";
+        }
+        else {
+            status.value = "error";
         }
     }
-    else {
-        getCardAsync(post);
+    catch (err) {
+        error.value = err;
+        status.value = "error";
+    }
+}
+
+async function switchPost(post: InstanceType<typeof WaybackItem>) {
+    try {
+        if (status.value === "loading" || post.selected || !list.value) { return; }
+        status.value = "loading";
+        if (await getCardAsync(post)) {
+            showInfo.value = false;
+            status.value = "success";
+            list.value.forEach(x => x.selected = false);
+            post.selected = true;
+        }
+        else {
+            status.value = "error";
+        }
+    }
+    catch (err) {
+        error.value = err;
+        status.value = "error";
     }
 }
 
@@ -339,31 +514,77 @@ $menu-flyout-item-foreground-disabled: colors.$text-fill-color-disabled;
     max-width: 100%;
     box-sizing: border-box;
     word-wrap: break-word;
-}
 
-a.menu-flyout-item {
-    color: $menu-flyout-item-foreground;
+    .status {
+        display: flex;
+        align-items: center;
+        column-gap: 4px;
 
-    &:not(:disabled):hover {
-        color: $menu-flyout-item-foreground-pointer-over;
+        .refresh-ring {
+            width: 10px;
+            height: 10px;
+        }
+
+        .error-icon {
+            fill: colors.$system-fill-color-critical;
+        }
+
+        .success-icon {
+            fill: colors.$system-fill-color-success;
+        }
     }
 
-    &:not(:disabled):active {
-        color: $menu-flyout-item-foreground-pressed;
+    .error {
+        color: colors.$system-fill-color-critical;
+        white-space: pre-wrap;
+        word-wrap: break-word;
     }
 
-    &:not(:disabled):focus {
+    .post-list {
+        display: flex;
+        flex-direction: column;
+        row-gap: 4px;
+
+        .post-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            .mime {
+                font-size: colors.$caption-text-block-font-size;
+                color: colors.$text-fill-color-secondary;
+            }
+
+            .icon-button {
+                padding: 7px;
+            }
+        }
+    }
+
+    a.menu-flyout-item {
         color: $menu-flyout-item-foreground;
-    }
 
-    &:disabled {
-        color: $menu-flyout-item-foreground-disabled;
-    }
+        &:not(:disabled):hover {
+            color: $menu-flyout-item-foreground-pointer-over;
+        }
 
-    &:hover,
-    &:active,
-    &:focus {
-        text-decoration: none;
+        &:not(:disabled):active {
+            color: $menu-flyout-item-foreground-pressed;
+        }
+
+        &:not(:disabled):focus {
+            color: $menu-flyout-item-foreground;
+        }
+
+        &:disabled {
+            color: $menu-flyout-item-foreground-disabled;
+        }
+
+        &:hover,
+        &:active,
+        &:focus {
+            text-decoration: none;
+        }
     }
 }
 </style>

@@ -5,8 +5,8 @@
 </template>
 
 <style lang="scss" scoped>
-@use "../styles/twitter" as *;
-@use "../styles/wayback" as *;
+@use "../../styles/twitter" as *;
+@use "../../styles/wayback" as *;
 
 .tweet-container {
     @include wayback-perfix("twitter");

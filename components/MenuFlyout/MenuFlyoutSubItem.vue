@@ -12,10 +12,10 @@
 </template>
 
 <script lang="ts" setup>
-import "../types";
+import "../../types.ts";
 import { onMounted, onUnmounted, shallowRef, useTemplateRef, type Component } from "vue";
-import { anchorPositioningAsync, isAnchorNameSupported } from "../helpers/polyfills";
-import vCheckSolt from "../directives/checkSolt";
+import { anchorPositioningAsync, isAnchorNameSupported } from "../../helpers/polyfills.ts";
+import vCheckSolt from "../../directives/checkSolt.ts";
 import ChevronRight12Regular from "@fluentui/svg-icons/icons/chevron_right_12_regular.svg?component";
 import MenuFlyoutPresenter from "./MenuFlyoutPresenter.vue";
 
@@ -74,7 +74,7 @@ if (!isAnchorNameSupported) {
 </script>
 
 <style lang="scss" scoped>
-@use "../styles/colors.scss";
+@use "../../styles/colors.scss";
 
 $menu-flyout-sub-item-background: colors.$subtle-fill-color-transparent;
 $menu-flyout-sub-item-background-pointer-over: colors.$subtle-fill-color-secondary;

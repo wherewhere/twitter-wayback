@@ -5,8 +5,8 @@
 </template>
 
 <style lang="scss" scoped>
-@use "../styles/twitter/mobile" as *;
-@use "../styles/wayback" as *;
+@use "../../styles/twitter/mobile" as *;
+@use "../../styles/wayback" as *;
 
 .tweet-mobile-container {
     @include wayback-perfix("twitter-mobile");

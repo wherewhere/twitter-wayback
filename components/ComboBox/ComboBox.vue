@@ -8,7 +8,7 @@
 </template>
 
 <script generic="T" lang="ts" setup>
-import "../types";
+import "../../types";
 import { ClassValue, StyleValue } from "vue";
 import ChevronDown12Regular from "@fluentui/svg-icons/icons/chevron_down_12_regular.svg?component";
 
@@ -27,7 +27,7 @@ const model = defineModel<T>();
 </script>
 
 <style lang="scss" scoped>
-@use "../styles/colors";
+@use "../../styles/colors";
 
 $combobox-dropdown-glyph-foreground: colors.$text-fill-color-secondary;
 $combobox-dropdown-glyph-foreground-disabled: colors.$text-fill-color-disabled;

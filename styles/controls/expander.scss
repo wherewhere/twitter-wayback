@@ -44,6 +44,7 @@ details {
     font-family: $content-control-theme-font-family;
     font-size: $content-control-font-size;
     line-height: $content-control-line-height;
+    overflow: hidden;
 
     summary {
         display: flex;
@@ -126,6 +127,13 @@ details {
         }
     }
 
+    &::details-content {
+        height: 0;
+        interpolate-size: allow-keywords;
+        transition: height $control-fast-animation-duration cubic-bezier(1, 1, 0, 1),
+            content-visibility $control-fast-animation-duration allow-discrete;
+    }
+
     &[open] {
         summary {
             border-radius: converter.top-corner-radius-filter-converter($control-corner-radius);
@@ -139,6 +147,12 @@ details {
                     display: inline;
                 }
             }
+        }
+
+        &::details-content {
+            height: auto;
+            transition: height 0.333s cubic-bezier($control-fast-out-slow-in-key-spline),
+                content-visibility 0.333s allow-discrete;
         }
     }
 

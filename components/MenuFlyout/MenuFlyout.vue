@@ -1,3 +1,24 @@
+<script lang="ts">
+const menus = {
+    /** @private */
+    hides: [] as (() => void)[],
+    register(hide: () => void) {
+        this.hides.push(hide);
+    },
+    unregister(hide: () => void) {
+        const index = this.hides.indexOf(hide);
+        if (index >= 0) {
+            this.hides.splice(index, 1);
+        }
+    },
+    hideAll() {
+        for (const hide of this.hides) {
+            hide();
+        }
+    }
+};
+</script>
+
 <template>
     <div class="menu-flyout" :style="style" ref="flyout">
         <MenuFlyoutPresenter class="menu" :class="{ open }" ref="presenter">
@@ -8,7 +29,7 @@
 
 <script lang="ts" setup>
 import { onMounted, onUnmounted, shallowRef, useTemplateRef, watch, type StyleValue } from "vue";
-import { anchorPositioningAsync, isAnchorNameSupported } from "../helpers/polyfills";
+import { anchorPositioningAsync, isAnchorNameSupported } from "../../helpers/polyfills.ts";
 import MenuFlyoutPresenter from "./MenuFlyoutPresenter.vue";
 
 const { host, checker } = defineProps<{ host: HTMLElement, checker: (target: EventTarget | null) => boolean }>();
@@ -26,6 +47,7 @@ const style = shallowRef<StyleValue>({});
 async function contextmenu(event: MouseEvent) {
     if (checker(event.target)) {
         event.preventDefault();
+        menus.hideAll();
         style.value = {
             display: "block",
             left: event.clientX,
@@ -41,12 +63,14 @@ function hide() {
 }
 
 onMounted(() => {
+    menus.register(hide);
     host?.addEventListener("contextmenu", contextmenu);
     document.addEventListener("click", hide);
 });
 onUnmounted(() => {
     host?.removeEventListener("contextmenu", contextmenu);
     document.removeEventListener("click", hide);
+    menus.unregister(hide);
 });
 
 if (!isAnchorNameSupported) {
@@ -59,7 +83,7 @@ if (!isAnchorNameSupported) {
 </script>
 
 <style lang="scss" scoped>
-@use "../styles/colors.scss";
+@use "../../styles/colors.scss";
 
 .menu-flyout {
     display: none;

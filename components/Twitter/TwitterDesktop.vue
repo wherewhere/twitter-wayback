@@ -5,9 +5,9 @@
 </template>
 
 <style lang="scss" scoped>
-@use "../styles/colors.scss";
-@use "../styles/twitter/desktop" as *;
-@use "../styles/wayback" as *;
+@use "../../styles/colors.scss";
+@use "../../styles/twitter/desktop" as *;
+@use "../../styles/wayback" as *;
 
 .tweet-desktop-container {
     @include wayback-perfix("twitter-desktop");

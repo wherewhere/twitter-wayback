@@ -21,13 +21,15 @@ export class WaybackItem {
     readonly mimetype: string;
     timestamp: string;
     readonly groupcount: number;
+    selected: boolean;
 
-    constructor(original: string, mimetype: string, timestamp: string, groupcount: string) {
+    constructor(original: string, mimetype: string, timestamp: string, groupcount: string, selected = false) {
         this.id = +(popString(original.split('/')) || 0);
         this.original = original;
         this.mimetype = mimetype;
         this.timestamp = timestamp;
         this.groupcount = +groupcount;
+        this.selected = selected;
     }
 
     get wayback() {
@@ -65,7 +67,7 @@ export async function* getTwitterPosts(username: string, from?: string, to?: str
                 const [original, mimetype, timestamp, groupcount] = item;
                 const split = original.split('/').filter(x => !!x);
                 if (split.length === 5 && !isNaN(+split.pop()!)) {
-                    yield new WaybackItem(original, mimetype, timestamp, groupcount);
+                    yield new WaybackItem(original, mimetype, timestamp, groupcount, true);
                 }
             }
         }

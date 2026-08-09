@@ -5,7 +5,7 @@
 </template>
 
 <style lang="scss" scoped>
-@use "../styles/colors";
+@use "../../styles/colors";
 
 $combobox-item-background: colors.$subtle-fill-color-transparent;
 $combobox-item-background-pressed: colors.$subtle-fill-color-tertiary;

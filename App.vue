@@ -143,19 +143,19 @@
             </div>
         </ContentDialog>
         <main style="container-type: inline-size;">
-            <svg v-if="isLoading" class="refresh-ring" width="16" height="16" viewBox="0 0 16 16">
-                <circle class="indeterminate-indicator" cx="8px" cy="8px" r="7px"></circle>
-            </svg>
-            <div v-else-if="posts.length" class="masonry">
-                <Post v-for="value in posts" :key="value.id" :post="value" :type="type" />
-            </div>
-            <output v-else-if="error">
-                Error fetching posts:<br />
-                {{ error }}
-            </output>
-            <label v-else for="username">
-                Enter a Twitter username and click "Fetch" to load archived posts.
-            </label>
+            <FadeTransition>
+                <ProgressRing v-if="isLoading" class="refresh-ring" />
+                <ListView v-else-if="posts.length" class="masonry">
+                    <Post v-for="value in posts" :key="value.id" :post="value" :type="type" />
+                </ListView>
+                <output v-else-if="error">
+                    Error fetching posts:<br />
+                    <span class="error">{{ error }}</span>
+                </output>
+                <label v-else for="username">
+                    Enter a Twitter username and click "Fetch" to load archived posts.
+                </label>
+            </FadeTransition>
         </main>
         <BackToTop />
     </div>
@@ -171,12 +171,15 @@ import { getTwitterPosts, type WaybackItem } from "./helpers/wayback";
 import { popString } from "./helpers/utils";
 import type { PostType } from "./components/Post.vue";
 import ContentDialog from "./components/ContentDialog.vue";
-import SettingsCard from "./components/SettingsCard.vue";
-import SettingsExpander from "./components/SettingsExpander.vue";
-import ComboBox from "./components/ComboBox.vue";
-import ComboBoxItem from "./components/ComboBoxItem.vue";
+import SettingsCard from "./components/Settings/SettingsCard.vue";
+import SettingsExpander from "./components/Settings/SettingsExpander.vue";
+import ComboBox from "./components/ComboBox/ComboBox.vue";
+import ComboBoxItem from "./components/ComboBox/ComboBoxItem.vue";
 import Post from "./components/Post.vue";
 import BackToTop from "./components/BackToTop.vue";
+import ProgressRing from "./components/ProgressRing.vue";
+import FadeTransition from "./components/FadeTransition.vue";
+import ListView from "./components/ListView/ListView.vue";
 import ArrowRight16Regular from "@fluentui/svg-icons/icons/arrow_right_16_regular.svg?component";
 import Settings16Regular from "@fluentui/svg-icons/icons/settings_16_regular.svg?component";
 import Person20Regular from "@fluentui/svg-icons/icons/person_20_regular.svg?component";
@@ -480,33 +483,11 @@ section {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+}
 
-    .indeterminate-indicator {
-        stroke: colors.$accent-fill-color-default;
-        fill: none;
-        stroke-width: 2px;
-        stroke-linecap: round;
-        transform-origin: 50% 50%;
-        transform: rotate(-90deg);
-        transition: 0.2s ease-in-out;
-        animation: 2s linear 0s infinite normal none spin-infinite;
-    }
-
-    @keyframes spin-infinite {
-        0% {
-            stroke-dasharray: 0.01px, 43.97px;
-            transform: rotate(0deg);
-        }
-
-        50% {
-            stroke-dasharray: 21.99px, 21.99px;
-            transform: rotate(450deg);
-        }
-
-        100% {
-            stroke-dasharray: 0.01px, 43.97px;
-            transform: rotate(1080deg);
-        }
-    }
+.error {
+    color: colors.$system-fill-color-critical;
+    white-space: pre-wrap;
+    word-wrap: break-word;
 }
 </style>

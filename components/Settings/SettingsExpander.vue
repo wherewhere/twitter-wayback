@@ -19,7 +19,7 @@
 </template>
 
 <script lang="ts" setup>
-import Expander from "./Expander.vue";
+import Expander from "../Expander.vue";
 import SettingsPresenter from "./SettingsPresenter.vue";
 
 defineProps<{
@@ -28,8 +28,8 @@ defineProps<{
 </script>
 
 <style lang="scss" scoped>
-@use "../styles/colors";
-@use "../styles/controls/expander";
+@use "../../styles/colors";
+@use "../../styles/controls/expander";
 
 $settings-expander-header-padding: 16px 0;
 $settings-expander-item-padding: 8px 44px 8px 58px;

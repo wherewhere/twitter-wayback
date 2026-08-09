@@ -20,7 +20,7 @@ import SettingsPresenter from "./SettingsPresenter.vue";
 </script>
 
 <style lang="scss">
-@use "../styles/colors";
+@use "../../styles/colors";
 
 $settings-card-padding: 16px;
 
