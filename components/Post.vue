@@ -236,6 +236,8 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                                 if (parentDate) {
                                     parentDate.innerText = date.toString();
                                     parentDate.href = wayback;
+                                    parentDate.target = "_blank";
+                                    parentDate.rel = "noopener noreferrer";
                                 }
                             }
                         }
@@ -318,10 +320,12 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                         isQuoted.value = is_quote_status;
                         if (typeof created_at === "string") {
                             const date = new Date(created_at);
-                            const parentDate = content.querySelector<HTMLAnchorElement>("#parentdate");
+                            const parentDate = content.querySelector<HTMLAnchorElement>("a#parentdate");
                             if (parentDate) {
                                 parentDate.innerText = date.toString();
                                 parentDate.href = wayback;
+                                parentDate.target = "_blank";
+                                parentDate.rel = "noopener noreferrer";
                             }
                         }
                         usersList.value.push({
@@ -336,6 +340,14 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                             if (code) {
                                 const func = new Function("document", code);
                                 func(document);
+                                const id = code.match(/document\.getElementById\("(\w+)"\)/)?.[1];
+                                if (id) {
+                                    const anchor = content.querySelector<HTMLAnchorElement>(`a#${id}`);
+                                    if (anchor) {
+                                        anchor.target = "_blank";
+                                        anchor.rel = "noopener noreferrer";
+                                    }
+                                }
                             }
                         }
                     }
