@@ -1,0 +1,24 @@
+@use "../colors" as *;
+
+$hyperlink-foreground: $accent-text-fill-color-primary;
+$hyperlink-foreground-pointer-over: $accent-text-fill-color-secondary;
+$hyperlink-foreground-pressed: $accent-text-fill-color-tertiary;
+$hyperlink-underline-decoration: none;
+
+a {
+    color: $hyperlink-foreground;
+    text-decoration: $hyperlink-underline-decoration;
+
+    &:hover {
+        color: $hyperlink-foreground-pointer-over;
+    }
+
+    &:active {
+        color: $hyperlink-foreground-pressed;
+    }
+
+    &:not([href]),
+    &:not([href]):hover {
+        color: $accent-text-fill-color-disabled;
+    }
+}

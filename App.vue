@@ -403,35 +403,8 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-@use "./styles/colors";
+@use "./styles/boot";
 @use "./styles/controls";
-
-:root {
-    accent-color: colors.$accent-fill-color-default;
-    color-scheme: light;
-}
-
-body {
-    background: colors.$solid-background-fill-color-base;
-    color: colors.$text-fill-color-primary;
-    font-family: colors.$content-control-theme-font-family;
-    font-size: colors.$content-control-font-size;
-    line-height: colors.$content-control-line-height;
-}
-
-h6.unset,
-h5.unset,
-h4.unset,
-h3.unset,
-h2.unset,
-h1.unset {
-    margin-top: 0;
-    margin-bottom: 0;
-    font-weight: inherit;
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-}
 </style>
 
 <style lang="scss" scoped>

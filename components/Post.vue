@@ -59,7 +59,7 @@
                     rel="noopener noreferrer" />
             </MenuFlyoutSubItem>
             <MenuFlyoutItem v-if="element" :icon="showInfo ? ContactCardGeneric16Regular : Info16Regular"
-                :text="showInfo ? 'Tweet' : 'Information'" @click="showInfo = !showInfo" />
+                :text="showInfo ? 'Tweet' : 'Message'" @click="showInfo = !showInfo" />
         </MenuFlyout>
     </div>
 </template>
@@ -70,7 +70,7 @@ import { computed, defineAsyncComponent, onMounted, ref, shallowRef, useTemplate
 import { WaybackItem } from "../helpers/wayback";
 import Time from "./Time.vue";
 import NodeHost from "./NodeHost.vue";
-import EmptyHost from "./EmptyHost.vue";
+import EmptyHost from "./Twitter/Fallback.vue";
 import FadeTransition from "./FadeTransition.vue";
 import MenuFlyout from "./MenuFlyout/MenuFlyout.vue";
 import MenuFlyoutItem from "./MenuFlyout/MenuFlyoutItem.vue";

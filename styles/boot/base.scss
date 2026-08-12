@@ -1,0 +1,35 @@
+@use "../colors" as *;
+
+:root {
+    accent-color: $accent-fill-color-default;
+    color-scheme: light;
+}
+
+body {
+    background: $solid-background-fill-color-base;
+    color: $text-fill-color-primary;
+    font-family: $content-control-theme-font-family;
+    font-size: $content-control-font-size;
+    line-height: $content-control-line-height;
+}
+
+h6.unset,
+h5.unset,
+h4.unset,
+h3.unset,
+h2.unset,
+h1.unset {
+    margin-top: 0;
+    margin-bottom: 0;
+    font-weight: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+embed,
+iframe,
+img,
+video {
+    max-width: 100%;
+}
