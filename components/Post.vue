@@ -257,10 +257,7 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                                     case "photo":
                                         function changeUrl(url: string) {
                                             const index = url.lastIndexOf('.');
-                                            if (index !== -1) {
-                                                url = url.substring(0, index);
-                                            }
-                                            return `${url}?name=orig&format=jpg`;
+                                            return index === -1 ? url : `${url.substring(0, index)}?name=orig&format=${url.substring(index + 1)}`;
                                         }
                                         mediaList.value.push({
                                             type: "photo",
