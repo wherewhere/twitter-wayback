@@ -43,7 +43,7 @@ export class WaybackItem {
             fl: "original,mimetype,timestamp",
             filter: "!statuscode:[45].."
         });
-        return await fetch(url).then(r => r.json()) as string[][] | undefined;
+        return fetch(url).then<string[][] | undefined>(x => x.json());
     }
 }
 
@@ -60,7 +60,11 @@ export async function* getTwitterPosts(username: string, from?: string, to?: str
     if (from) { params.from = from; }
     if (to) { params.to = to; }
     const url = getApi(params);
-    const data: string[][] | undefined = await fetch(url).then(r => r.json());
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Failed to fetch: ${response.status} ${response.statusText}`);
+    }
+    const data: (string[] | undefined)[] | undefined = await response.json();
     if (Array.isArray(data)) {
         for (const item of data.slice(1)) {
             if (Array.isArray(item)) {

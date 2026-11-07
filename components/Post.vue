@@ -212,7 +212,9 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
     usersList.value = [];
     mediaList.value = [];
     if (mimetype === "application/json") {
-        const html = await fetch(wayback).then(res => res.text());
+        const response = await fetch(wayback);
+        if (!response.ok) { return false; }
+        const html = await response.text();
         const document = new DOMParser().parseFromString(html, "text/html");
         const content = changeUrl(document.getElementById("nonjsonview"));
         if (content) {
@@ -356,7 +358,9 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
         }
     }
     else {
-        const html = await fetch(wayback).then(res => res.text());
+        const response = await fetch(wayback);
+        if (!response.ok) { return false; }
+        const html = await response.text();
         const document = new DOMParser().parseFromString(html, "text/html");
         const content = changeUrl(document.querySelector(".original-permalink-page"));
         if (content) {
