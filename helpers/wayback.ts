@@ -47,6 +47,34 @@ export class WaybackItem {
     }
 }
 
+export async function getTwitterPost(username: string, tweet: string, from?: string, to?: string) {
+    if (!username || !tweet) { return; }
+    const params: Parameters<typeof getApi>[0] = {
+        url: `twitter.com/${username}/status/${tweet}`,
+        collapse: "urlkey",
+        output: "json",
+        fl: "original,mimetype,timestamp,groupcount",
+        filter: "!statuscode:[45].."
+    }
+    if (from) { params.from = from; }
+    if (to) { params.to = to; }
+    const url = getApi(params);
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Failed to fetch: ${response.status} ${response.statusText}`);
+    }
+    const data: (string[] | undefined)[] | undefined = await response.json();
+    if (Array.isArray(data)) {
+        if (data.length >= 2) {
+            const item = data[1];
+            if (Array.isArray(item)) {
+                const [original, mimetype, timestamp, groupcount] = item;
+                return new WaybackItem(original, mimetype, timestamp, groupcount, true);
+            }
+        }
+    }
+}
+
 export async function* getTwitterPosts(username: string, from?: string, to?: string) {
     if (!username) { return; }
     const params: Parameters<typeof getApi>[0] = {

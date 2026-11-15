@@ -3,8 +3,8 @@
         <header class="header">
             <div class="stack-horizontal">
                 <input id="username" name="username" v-model="input" type="text" placeholder="wherewhere7"
-                    @keyup.enter="() => getPosts(username)" style="flex: 1;" />
-                <button class="icon-button" title="Fetch" @click="() => getPosts(username)"
+                    @keyup.enter="() => getPosts(username, tweet)" style="flex: 1;" />
+                <button class="icon-button" title="Fetch" @click="() => getPosts(username, tweet)"
                     :disabled="!username || isLoading">
                     <ArrowRight16Regular />
                 </button>
@@ -32,10 +32,22 @@
                 </SettingsCard>
                 <SettingsCard>
                     <template #icon>
+                        <ContactCardGeneric16Regular />
+                    </template>
+                    <template #header>
+                        <h3 id="settings-tweet" class="unset">Tweet ID</h3>
+                    </template>
+                    <template #description>
+                        The ID of the tweet you want to view archived posts for.
+                    </template>
+                    <input name="tweet" v-model="tweet" type="text" placeholder="1939307051953664342" />
+                </SettingsCard>
+                <SettingsCard>
+                    <template #icon>
                         <ArrowSort20Regular />
                     </template>
                     <template #header>
-                        <h3 id="settings-username" class="unset">Sort</h3>
+                        <h3 id="settings-sort" class="unset">Sort</h3>
                     </template>
                     <template #description>
                         Choose the order in which posts are displayed.
@@ -168,7 +180,7 @@ import { onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useSeoMeta } from "@unhead/vue";
 import { useAnalytics } from "./helpers/analytics";
 import { name, description, keywords } from "./package.json";
-import { getTwitterPosts, type WaybackItem } from "./helpers/wayback";
+import { getTwitterPost, getTwitterPosts, type WaybackItem } from "./helpers/wayback";
 import ContentDialog from "./components/ContentDialog.vue";
 import SettingsCard from "./components/Settings/SettingsCard.vue";
 import SettingsExpander from "./components/Settings/SettingsExpander.vue";
@@ -182,6 +194,7 @@ import ListView from "./components/ListView/ListView.vue";
 import ArrowRight16Regular from "@fluentui/svg-icons/icons/arrow_right_16_regular.svg?component";
 import Settings16Regular from "@fluentui/svg-icons/icons/settings_16_regular.svg?component";
 import Person20Regular from "@fluentui/svg-icons/icons/person_20_regular.svg?component";
+import ContactCardGeneric16Regular from "@fluentui/svg-icons/icons/contact_card_generic_16_regular.svg?component";
 import ArrowSort20Regular from "@fluentui/svg-icons/icons/arrow_sort_20_regular.svg?component";
 import Calendar20Regular from "@fluentui/svg-icons/icons/calendar_ltr_20_regular.svg?component";
 import GroupList20Regular from "@fluentui/svg-icons/icons/group_list_20_regular.svg?component";
@@ -226,13 +239,22 @@ function getDateString(date?: string) {
 
 const input = shallowRef('');
 const username = shallowRef('');
+const tweet = shallowRef('');
 
 watch(input, (newValue, oldValue) => {
     if (newValue !== oldValue) {
-        const match = newValue.match(/^(?:(?:https?:\/\/)?(?:www\.)?(?:x|twitter)\.com\/)?@?([A-Za-z0-9_]{1,15})\/?(?:[?#].*)?$/);
+        const match = newValue.trim().match(/^(?:(?:https?:\/\/)?(?:www\.)?(?:x|twitter)\.com\/)?@?([A-Za-z0-9_]{1,15})(?:\/status\/(\d+))?\/?(?:[?#].*)?$/);
         username.value = match?.[1] ?? '';
+        tweet.value = match?.[2] ?? '';
     }
 });
+
+function setInput(username: string, tweet?: string) {
+    if (tweet) {
+        username += `/status/${tweet}`;
+    }
+    input.value = username;
+}
 
 const sortOrder = shallowRef<"oldest" | "newest">("oldest");
 const fromDate = shallowRef<string>();
@@ -245,13 +267,18 @@ const type = ref<PostType>({
     media: undefined
 });
 
-function setSeoMeta(username: string) {
+function setSeoMeta(username: string, tweet?: string) {
     meta.patch({
         // Basic SEO
-        title: username ? `${username} | ${name}` : name,
+        title: username
+            ? tweet
+                ? `${username} | ${tweet} | ${name}`
+                : `${username} | ${name}`
+            : name,
         // Open Graph
         ogTitle: username || name
     });
+    setInput(username, tweet);
 }
 
 let hashChanged = false;
@@ -264,8 +291,13 @@ function getSettings() {
     if (hash) {
         const params = new URLSearchParams(hash);
         if (params.has("user")) {
-            const username = input.value = params.get("user")!;
-            setSeoMeta(username);
+            username.value = params.get("user")!;
+        }
+        if (params.has("tweet")) {
+            tweet.value = params.get("tweet")!;
+        }
+        if (params.has("tweet")) {
+            tweet.value = params.get("tweet")!;
         }
         if (params.has("sort")) {
             sortOrder.value = params.get("sort") as "oldest" | "newest";
@@ -306,6 +338,7 @@ function getSettings() {
                 type.value.media = false;
             }
         }
+        setSeoMeta(username.value, tweet.value);
     }
 }
 
@@ -313,6 +346,9 @@ function setSettings() {
     const settings: Record<string, string> = {};
     if (username.value) {
         settings.user = username.value;
+    }
+    if (tweet.value) {
+        settings.tweet = tweet.value;
     }
     if (sortOrder.value !== "oldest") {
         settings.sort = sortOrder.value;
@@ -354,9 +390,12 @@ function setSettings() {
     if (excludes.length) {
         settings.excludes = excludes.join(',');
     }
-    window.location.hash = new URLSearchParams(settings).toString();
-    setSeoMeta(username.value);
-    input.value = username.value;
+    const hash = '#' + new URLSearchParams(settings).toString();
+    if (location.hash !== hash) {
+        hashChanged = true;
+        location.hash = hash;
+        setSeoMeta(username.value, tweet.value);
+    }
 }
 
 addEventListener("hashchange", getSettings);
@@ -365,23 +404,35 @@ const isLoading = shallowRef(false);
 let source: InstanceType<typeof WaybackItem>[] = [];
 const error = ref<unknown>();
 const posts = ref<InstanceType<typeof WaybackItem>[]>([]);
-async function getPosts(username: string) {
+async function getPosts(username: string, tweet?: string) {
     if (isLoading.value) { return; }
     isLoading.value = true;
     try {
         setSettings();
         error.value = undefined;
-        source = [];
-        posts.value = [];
-        for await (const post of getTwitterPosts(username, getDateString(fromDate.value), getDateString(toDate.value))) {
-            source.push(post);
+        if (tweet) {
+            source = posts.value = [];
+            const post = await getTwitterPost(username, tweet, getDateString(fromDate.value), getDateString(toDate.value));
+            if (post) {
+                posts.value = [post];
+            }
+            else {
+                error.value = `No post found for tweet ID ${tweet}`;
+            }
         }
-        source = sortOrder.value === "newest"
-            ? source.reverse().sort((a, b) => b.id - a.id)
-            : source.sort((a, b) => a.id - b.id);
-        const count = Math.max(3, Math.floor(window.innerHeight / 200) * Math.floor((window.innerWidth / 420)));
-        posts.value.push(...source.slice(0, count));
-        source = source.slice(count);
+        else {
+            source = [];
+            posts.value = [];
+            for await (const post of getTwitterPosts(username, getDateString(fromDate.value), getDateString(toDate.value))) {
+                source.push(post);
+            }
+            source = sortOrder.value === "newest"
+                ? source.reverse().sort((a, b) => b.id - a.id)
+                : source.sort((a, b) => a.id - b.id);
+            const count = Math.max(3, Math.floor(window.innerHeight / 200) * Math.floor((window.innerWidth / 420)));
+            posts.value.push(...source.slice(0, count));
+            source = source.slice(count);
+        }
     }
     catch (e) {
         console.error(e);

@@ -50,12 +50,12 @@
             <MenuFlyoutItem :icon="ArchiveArrowBack16Regular" text="Wayback" tag="a" :href="post.wayback"
                 target="_blank" rel="noopener noreferrer" />
             <MenuFlyoutSubItem v-if="usersList.length || mediaList.length" :icon="Save16Regular" text="Save">
-                <MenuFlyoutItem v-for="list in usersList" :icon="Person16Regular" :text="list.username" tag="a"
-                    :title="list.avatar" :href="`https://web.archive.org/save/_embed/${list.avatar}`" target="_blank"
+                <MenuFlyoutItem v-for="user in usersList" :icon="Person16Regular" :text="user.username" tag="a"
+                    :title="user.avatar" :href="`https://web.archive.org/save/_embed/${user.avatar}`" target="_blank"
                     rel="noopener noreferrer" />
                 <MenuFlyoutSeparator v-if="usersList.length && mediaList.length" />
-                <MenuFlyoutItem v-for="list in mediaList" :icon="getMediaIcon(list.type)" :text="list.title" tag="a"
-                    :title="list.url" :href="`https://web.archive.org/save/_embed/${list.url}`" target="_blank"
+                <MenuFlyoutItem v-for="media in mediaList" :icon="getMediaIcon(media.type)" :text="media.title" tag="a"
+                    :title="media.url" :href="`https://web.archive.org/save/_embed/${media.url}`" target="_blank"
                     rel="noopener noreferrer" />
             </MenuFlyoutSubItem>
             <MenuFlyoutItem v-if="element" :icon="showInfo ? ContactCardGeneric16Regular : Info16Regular"
