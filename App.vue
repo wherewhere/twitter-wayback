@@ -2,7 +2,7 @@
     <div class="stack-vertical" style="row-gap: 8px; align-items: stretch;">
         <header class="header">
             <div class="stack-horizontal">
-                <input id="username" name="username" v-model="username" type="text" placeholder="wherewhere7"
+                <input id="username" name="username" v-model="input" type="text" placeholder="wherewhere7"
                     @keyup.enter="() => getPosts(username)" style="flex: 1;" />
                 <button class="icon-button" title="Fetch" @click="() => getPosts(username)"
                     :disabled="!username || isLoading">
@@ -163,13 +163,12 @@
 
 <script lang="ts" setup>
 import "./types";
-import { onMounted, ref, shallowRef, useTemplateRef } from "vue";
+import type { PostType } from "./components/Post.vue";
+import { onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useSeoMeta } from "@unhead/vue";
 import { useAnalytics } from "./helpers/analytics";
 import { name, description, keywords } from "./package.json";
 import { getTwitterPosts, type WaybackItem } from "./helpers/wayback";
-import { popString } from "./helpers/utils";
-import type { PostType } from "./components/Post.vue";
 import ContentDialog from "./components/ContentDialog.vue";
 import SettingsCard from "./components/Settings/SettingsCard.vue";
 import SettingsExpander from "./components/Settings/SettingsExpander.vue";
@@ -225,7 +224,16 @@ function getDateString(date?: string) {
     return `${d.getUTCFullYear().toString().padStart(2, '0')}${(d.getUTCMonth() + 1).toString().padStart(2, '0')}${d.getUTCDate().toString().padStart(2, '0')}`;
 }
 
+const input = shallowRef('');
 const username = shallowRef('');
+
+watch(input, (newValue, oldValue) => {
+    if (newValue !== oldValue) {
+        const match = newValue.match(/^(?:(?:https?:\/\/)?(?:www\.)?(?:x|twitter)\.com\/)?@?([A-Za-z0-9_]{1,15})\/?(?:[?#].*)?$/);
+        username.value = match?.[1] ?? '';
+    }
+});
+
 const sortOrder = shallowRef<"oldest" | "newest">("oldest");
 const fromDate = shallowRef<string>();
 const toDate = shallowRef<string>();
@@ -256,8 +264,8 @@ function getSettings() {
     if (hash) {
         const params = new URLSearchParams(hash);
         if (params.has("user")) {
-            username.value = params.get("user")!;
-            setSeoMeta(username.value);
+            const username = input.value = params.get("user")!;
+            setSeoMeta(username);
         }
         if (params.has("sort")) {
             sortOrder.value = params.get("sort") as "oldest" | "newest";
@@ -304,9 +312,6 @@ function getSettings() {
 function setSettings() {
     const settings: Record<string, string> = {};
     if (username.value) {
-        if (username.value.includes('/')) {
-            username.value = popString(username.value.split('/')) || '';
-        }
         settings.user = username.value;
     }
     if (sortOrder.value !== "oldest") {
@@ -351,6 +356,7 @@ function setSettings() {
     }
     window.location.hash = new URLSearchParams(settings).toString();
     setSeoMeta(username.value);
+    input.value = username.value;
 }
 
 addEventListener("hashchange", getSettings);
