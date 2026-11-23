@@ -20,6 +20,9 @@ $menu-flyout-theme-min-height: 32px;
 
 .menu-flyout-presenter {
     display: flex;
+    max-height: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
     flex-direction: column;
     position: fixed;
     background-color: $menu-flyout-presenter-background;
