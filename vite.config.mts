@@ -33,8 +33,10 @@ export default defineConfig({
                     preset: "advanced"
                 })
             ]
-        },
-        devSourcemap: true
+        }
+    },
+    dev: {
+        sourcemap: true
     },
     build: {
         outDir: "dist",

@@ -231,7 +231,7 @@ const meta = useSeoMeta({
 });
 useAnalytics();
 
-function getDateString(date?: string) {
+function getDateString(date?: string | null) {
     if (!date) { return; }
     const d = new Date(date);
     return `${d.getUTCFullYear().toString().padStart(2, '0')}${(d.getUTCMonth() + 1).toString().padStart(2, '0')}${d.getUTCDate().toString().padStart(2, '0')}`;
@@ -257,8 +257,8 @@ function setInput(username: string, tweet?: string) {
 }
 
 const sortOrder = shallowRef<"oldest" | "newest">("oldest");
-const fromDate = shallowRef<string>();
-const toDate = shallowRef<string>();
+const fromDate = shallowRef<string | null>(null);
+const toDate = shallowRef<string | null>(null);
 
 const type = ref<PostType>({
     replies: undefined,
@@ -282,7 +282,7 @@ function setSeoMeta(username: string, tweet?: string) {
 }
 
 let hashChanged = false;
-function getSettings() {
+function loadSettings() {
     if (hashChanged) {
         hashChanged = false;
         return;
@@ -290,56 +290,63 @@ function getSettings() {
     const hash = location.hash.substring(1);
     if (hash) {
         const params = new URLSearchParams(hash);
-        if (params.has("user")) {
-            username.value = params.get("user")!;
-        }
-        if (params.has("tweet")) {
-            tweet.value = params.get("tweet")!;
-        }
-        if (params.has("tweet")) {
-            tweet.value = params.get("tweet")!;
-        }
-        if (params.has("sort")) {
-            sortOrder.value = params.get("sort") as "oldest" | "newest";
-        }
-        if (params.has("from")) {
-            fromDate.value = params.get("from")!;
-        }
-        if (params.has("to")) {
-            toDate.value = params.get("to")!;
-        }
-        if (params.has("includes")) {
-            const includes = params.get("includes")!.split(',');
+        username.value = params.get("user") || '';
+        tweet.value = params.get("tweet") || '';
+        sortOrder.value = params.get("sort") as "oldest" | "newest" || "oldest";
+        fromDate.value = params.get("from");
+        toDate.value = params.get("to");
+        const postType: PostType = {
+            replies: undefined,
+            retweets: undefined,
+            quotes: undefined,
+            media: undefined
+        };
+        const includes = params.get("includes")?.split(',');
+        if (includes?.length) {
             if (includes.includes("replies")) {
-                type.value.replies = true;
+                postType.replies = true;
             }
             if (includes.includes("retweets")) {
-                type.value.retweets = true;
+                postType.retweets = true;
             }
             if (includes.includes("quotes")) {
-                type.value.quotes = true;
+                postType.quotes = true;
             }
             if (includes.includes("media")) {
-                type.value.media = true;
+                postType.media = true;
             }
         }
-        if (params.has("excludes")) {
-            const excludes = params.get("excludes")!.split(',');
+        const excludes = params.get("excludes")?.split(',');
+        if (excludes?.length) {
             if (excludes.includes("replies")) {
-                type.value.replies = false;
+                postType.replies = false;
             }
             if (excludes.includes("retweets")) {
-                type.value.retweets = false;
+                postType.retweets = false;
             }
             if (excludes.includes("quotes")) {
-                type.value.quotes = false;
+                postType.quotes = false;
             }
             if (excludes.includes("media")) {
-                type.value.media = false;
+                postType.media = false;
             }
         }
-        setSeoMeta(username.value, tweet.value);
+        type.value = postType;
     }
+    else {
+        username.value = '';
+        tweet.value = '';
+        sortOrder.value = "oldest";
+        fromDate.value = null;
+        toDate.value = null;
+        type.value = {
+            replies: undefined,
+            retweets: undefined,
+            quotes: undefined,
+            media: undefined
+        };
+    }
+    setSeoMeta(username.value, tweet.value);
 }
 
 function setSettings() {
@@ -398,7 +405,7 @@ function setSettings() {
     }
 }
 
-addEventListener("hashchange", getSettings);
+addEventListener("hashchange", loadSettings);
 
 const isLoading = shallowRef(false);
 let source: InstanceType<typeof WaybackItem>[] = [];
@@ -455,7 +462,7 @@ function onScroll() {
 onMounted(() => {
     addEventListener("scroll", onScroll);
     addEventListener("resize", onScroll);
-    getSettings();
+    loadSettings();
 });
 </script>
 
