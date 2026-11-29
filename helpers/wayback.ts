@@ -105,3 +105,11 @@ export async function* getTwitterPosts(username: string, from?: string, to?: str
         }
     }
 }
+
+export function saveURL(url: string) {
+    return `https://web.archive.org/save/${url}`;
+}
+
+export function saveEmbedURL(url: string) {
+    return `https://web.archive.org/save/_embed/${url}`;
+}

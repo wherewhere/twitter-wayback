@@ -51,12 +51,10 @@
                 target="_blank" rel="noopener noreferrer" />
             <MenuFlyoutSubItem v-if="usersList.length || mediaList.length" :icon="Save16Regular" text="Save">
                 <MenuFlyoutItem v-for="user in usersList" :icon="Person16Regular" :text="user.username" tag="a"
-                    :title="user.avatar" :href="`https://web.archive.org/save/_embed/${user.avatar}`" target="_blank"
-                    rel="noopener noreferrer" />
+                    :title="user.avatar" :href="saveURL(user.avatar)" target="_blank" rel="noopener noreferrer" />
                 <MenuFlyoutSeparator v-if="usersList.length && mediaList.length" />
                 <MenuFlyoutItem v-for="media in mediaList" :icon="getMediaIcon(media.type)" :text="media.title" tag="a"
-                    :title="media.url" :href="`https://web.archive.org/save/_embed/${media.url}`" target="_blank"
-                    rel="noopener noreferrer" />
+                    :title="media.url" :href="saveURL(media.url)" target="_blank" rel="noopener noreferrer" />
             </MenuFlyoutSubItem>
             <MenuFlyoutItem v-if="element" :icon="showInfo ? ContactCardGeneric16Regular : Info16Regular"
                 :text="showInfo ? 'Tweet' : 'Message'" @click="showInfo = !showInfo" />
@@ -67,7 +65,7 @@
 <script lang="ts" setup>
 import "../types";
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef, useTemplateRef, type Component } from "vue";
-import { WaybackItem } from "../helpers/wayback";
+import { saveURL, WaybackItem } from "../helpers/wayback";
 import Time from "./Time.vue";
 import NodeHost from "./NodeHost.vue";
 import EmptyHost from "./Twitter/Fallback.vue";
