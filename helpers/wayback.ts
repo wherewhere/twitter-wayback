@@ -107,12 +107,32 @@ export async function* getTwitterPosts(username: string, from?: string, to?: str
 }
 
 import { computed, shallowRef } from "vue";
+
+declare const _wb_wombat: {
+    rewrite_url(url: string): string;
+    extract_orig(url: string): string;
+} | undefined;
+const isWayback = typeof _wb_wombat !== "undefined";
+
+async function checkAccessibleAsync(url: string, isAvailable: { value: boolean | undefined }) {
+    if (!isWayback && url.startsWith("https://video.twimg.com/")) {
+        isAvailable.value = true;
+    }
+    else {
+        const request = new XMLHttpRequest();
+        request.open("HEAD", url, true);
+        request.onload = () => isAvailable.value = request.status >= 200 && request.status < 300;
+        request.onerror = () => isAvailable.value = false;
+        request.send();
+    }
+}
+
 export class SaveURL {
     #isAvailable = shallowRef<boolean>();
     isAvailable = computed(() => {
         const value = this.#isAvailable.value;
         if (typeof value === "undefined") {
-            this.checkAccessibleAsync();
+            checkAccessibleAsync(this.url, this.#isAvailable);
         }
         return value;
     });
@@ -124,16 +144,5 @@ export class SaveURL {
     }
     get saveEmbed() {
         return `https://web.archive.org/save/_embed/${this.url}`;
-    }
-
-    private async checkAccessibleAsync() {
-        const url = this.url;
-        try {
-            const response = await fetch(url, { method: "HEAD" });
-            this.#isAvailable.value = response.ok;
-        }
-        catch {
-            this.#isAvailable.value = false;
-        }
     }
 }

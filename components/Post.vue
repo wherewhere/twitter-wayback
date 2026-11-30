@@ -141,6 +141,20 @@ function changeUrl<T extends Element | null>(content: T) {
     return content;
 }
 
+function changeAvatar<T extends Element | null>(content: T) {
+    if (content) {
+        const srcs = content.querySelectorAll(".tweet-author-profile-image img[src]");
+        for (const src of srcs) {
+            const original = src.getAttribute("src");
+            const match = original?.match(/abs\.twimg\.com\/sticky\/default_profile_images\/(.+)/);
+            if (match) {
+                src.setAttribute("src", `https://abs.twimg.com/sticky/default_profile_images/${match[1]}`);
+            }
+        }
+    }
+    return content;
+}
+
 function addLazyLoad<T extends Element>(content: T) {
     const medias: NodeListOf<HTMLImageElement | HTMLIFrameElement> = content.querySelectorAll("img, iframe, video, audio");
     for (const media of medias) {
@@ -216,7 +230,7 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
         if (!response.ok) { return false; }
         const html = await response.text();
         const document = new DOMParser().parseFromString(html, "text/html");
-        const content = changeUrl(document.getElementById("nonjsonview"));
+        const content = changeAvatar(changeUrl(document.getElementById("nonjsonview")));
         if (content) {
             container.value = Twitter;
             const json = document.querySelector("#jsonview pre")?.textContent;
