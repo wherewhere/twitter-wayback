@@ -106,10 +106,34 @@ export async function* getTwitterPosts(username: string, from?: string, to?: str
     }
 }
 
-export function saveURL(url: string) {
-    return `https://web.archive.org/save/${url}`;
-}
+import { computed, shallowRef } from "vue";
+export class SaveURL {
+    #isAvailable = shallowRef<boolean>();
+    isAvailable = computed(() => {
+        const value = this.#isAvailable.value;
+        if (typeof value === "undefined") {
+            this.checkAccessibleAsync();
+        }
+        return value;
+    });
 
-export function saveEmbedURL(url: string) {
-    return `https://web.archive.org/save/_embed/${url}`;
+    constructor(public readonly url: string) { }
+
+    get save() {
+        return `https://web.archive.org/save/${this.url}`;
+    }
+    get saveEmbed() {
+        return `https://web.archive.org/save/_embed/${this.url}`;
+    }
+
+    private async checkAccessibleAsync() {
+        const url = this.url;
+        try {
+            const response = await fetch(url, { method: "HEAD" });
+            this.#isAvailable.value = response.ok;
+        }
+        catch {
+            this.#isAvailable.value = false;
+        }
+    }
 }

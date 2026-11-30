@@ -81,32 +81,34 @@ details {
             }
         }
 
-        &:not(:disabled):hover {
-            color: $expander-header-foreground-pointer-over;
-            border-color: $expander-header-border-pointer-over;
+        &:not(:disabled) {
+            &:hover {
+                color: $expander-header-foreground-pointer-over;
+                border-color: $expander-header-border-pointer-over;
 
-            .expand-collapse-chevron-border {
-                background: $expander-chevron-background-pointer-over;
-                border-color: $expander-chevron-border-pointer-over;
+                .expand-collapse-chevron-border {
+                    background: $expander-chevron-background-pointer-over;
+                    border-color: $expander-chevron-border-pointer-over;
 
-                .expand-collapse-chevron-down,
-                .expand-collapse-chevron-up {
-                    fill: $expander-chevron-foreground-pointer-over;
+                    .expand-collapse-chevron-down,
+                    .expand-collapse-chevron-up {
+                        fill: $expander-chevron-foreground-pointer-over;
+                    }
                 }
             }
-        }
 
-        &:not(:disabled):active {
-            color: $expander-header-foreground-pressed;
-            border-color: $expander-header-border-pressed;
+            &:active {
+                color: $expander-header-foreground-pressed;
+                border-color: $expander-header-border-pressed;
 
-            .expand-collapse-chevron-border {
-                background: $expander-chevron-background-pressed;
-                border-color: $expander-chevron-border-pressed;
+                .expand-collapse-chevron-border {
+                    background: $expander-chevron-background-pressed;
+                    border-color: $expander-chevron-border-pressed;
 
-                .expand-collapse-chevron-down,
-                .expand-collapse-chevron-up {
-                    fill: $expander-chevron-foreground-pressed;
+                    .expand-collapse-chevron-down,
+                    .expand-collapse-chevron-up {
+                        fill: $expander-chevron-foreground-pressed;
+                    }
                 }
             }
         }

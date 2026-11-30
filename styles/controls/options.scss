@@ -53,38 +53,40 @@ option {
     margin: 5px 2px;
     transition: background-color $control-faster-animation-duration ease-in-out;
 
-    &:not(:disabled):hover {
-        color: $combobox-item-foreground-pointer-over;
-        background-color: blend($combobox-item-background-pointer-over, $combobox-dropdown-background);
-    }
+    &:not(:disabled) {
+        &:hover {
+            color: $combobox-item-foreground-pointer-over;
+            background-color: blend($combobox-item-background-pointer-over, $combobox-dropdown-background);
+        }
 
-    &:not(:disabled):active {
-        color: $combobox-item-foreground-pressed;
-        background-color: blend($combobox-item-background-pressed, $combobox-dropdown-background);
+        &:active {
+            color: $combobox-item-foreground-pressed;
+            background-color: blend($combobox-item-background-pressed, $combobox-dropdown-background);
+        }
+
+        &:checked {
+            color: $combobox-item-foreground-selected;
+            background-color: blend($combobox-item-background-selected, $combobox-dropdown-background);
+
+            &:hover {
+                color: $combobox-item-foreground-selected-pointer-over;
+                background-color: blend($combobox-item-background-selected-pointer-over, $combobox-dropdown-background);
+            }
+
+            &:active {
+                color: $combobox-item-foreground-selected-pressed;
+                background-color: blend($combobox-item-background-selected-pressed, $combobox-dropdown-background);
+            }
+        }
     }
 
     &:disabled {
         color: $combobox-item-foreground-disabled;
         background-color: blend($combobox-item-background-disabled, $combobox-dropdown-background);
-    }
 
-    &:not(:disabled):checked {
-        color: $combobox-item-foreground-selected;
-        background-color: blend($combobox-item-background-selected, $combobox-dropdown-background);
-    }
-
-    &:not(:disabled):checked:hover {
-        color: $combobox-item-foreground-selected-pointer-over;
-        background-color: blend($combobox-item-background-selected-pointer-over, $combobox-dropdown-background);
-    }
-
-    &:not(:disabled):checked:active {
-        color: $combobox-item-foreground-selected-pressed;
-        background-color: blend($combobox-item-background-selected-pressed, $combobox-dropdown-background);
-    }
-
-    &:disabled:checked {
-        color: $combobox-item-foreground-selected-disabled;
-        background-color: blend($combobox-item-background-selected-disabled, $combobox-dropdown-background);
+        &:checked {
+            color: $combobox-item-foreground-selected-disabled;
+            background-color: blend($combobox-item-background-selected-disabled, $combobox-dropdown-background);
+        }
     }
 }

@@ -11,9 +11,9 @@ $menu-flyout-separator-height: 1px;
 $menu-flyout-separator-theme-padding: 1px 0;
 
 .menu-flyout-separator {
-    height: $menu-flyout-separator-height;
-    background: $menu-flyout-separator-background;
+    height: 0;
+    background: none;
     margin: $menu-flyout-separator-theme-padding;
-    border-width: 0;
+    border: 0.5 * $menu-flyout-separator-height solid colors.$divider-stroke-color-default;
 }
 </style>

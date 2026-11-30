@@ -51,10 +51,12 @@
                 target="_blank" rel="noopener noreferrer" />
             <MenuFlyoutSubItem v-if="usersList.length || mediaList.length" :icon="Save16Regular" text="Save">
                 <MenuFlyoutItem v-for="user in usersList" :icon="Person16Regular" :text="user.username" tag="a"
-                    :title="user.avatar" :href="saveURL(user.avatar)" target="_blank" rel="noopener noreferrer" />
+                    :title="user.avatar.url" :href="user.avatar.save" target="_blank" rel="noopener noreferrer"
+                    :disabled="!user.avatar.isAvailable" />
                 <MenuFlyoutSeparator v-if="usersList.length && mediaList.length" />
                 <MenuFlyoutItem v-for="media in mediaList" :icon="getMediaIcon(media.type)" :text="media.title" tag="a"
-                    :title="media.url" :href="saveURL(media.url)" target="_blank" rel="noopener noreferrer" />
+                    :title="media.url.url" :href="media.url.save" target="_blank" rel="noopener noreferrer"
+                    :disabled="!media.url.isAvailable" />
             </MenuFlyoutSubItem>
             <MenuFlyoutItem v-if="element" :icon="showInfo ? ContactCardGeneric16Regular : Info16Regular"
                 :text="showInfo ? 'Tweet' : 'Message'" @click="showInfo = !showInfo" />
@@ -64,8 +66,8 @@
 
 <script lang="ts" setup>
 import "../types";
-import { computed, defineAsyncComponent, onMounted, ref, shallowRef, useTemplateRef, type Component } from "vue";
-import { saveURL, WaybackItem } from "../helpers/wayback";
+import { computed, defineAsyncComponent, onMounted, ref, shallowRef, useTemplateRef, type Component, type UnwrapRef } from "vue";
+import { WaybackItem, SaveURL } from "../helpers/wayback";
 import Time from "./Time.vue";
 import NodeHost from "./NodeHost.vue";
 import EmptyHost from "./Twitter/Fallback.vue";
@@ -165,8 +167,8 @@ const isReply = shallowRef<boolean>();
 const isRetweet = shallowRef<boolean>();
 const isQuoted = shallowRef<boolean>();
 
-const usersList = ref<{ username: string, avatar: string }[]>([]);
-const mediaList = ref<{ type: string, title: string, url: string }[]>([]);
+const usersList = ref<{ username: string, avatar: SaveURL }[]>([]);
+const mediaList = ref<{ type: string, title: string, url: SaveURL }[]>([]);
 
 function getMediaIcon(type: string) {
     switch (type) {
@@ -244,9 +246,10 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                         const users = includes?.users;
                         if (Array.isArray(users)) {
                             for (const item of users) {
+                                const avatar: UnwrapRef<SaveURL> = new SaveURL(item.profile_image_url) as any;
                                 usersList.value.push({
                                     username: item.username,
-                                    avatar: item.profile_image_url
+                                    avatar
                                 });
                             }
                         }
@@ -259,10 +262,11 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                                             const index = url.lastIndexOf('.');
                                             return index === -1 ? url : `${url.substring(0, index)}?name=orig&format=${url.substring(index + 1)}`;
                                         }
+                                        const url: UnwrapRef<SaveURL> = new SaveURL(changeUrl(item.url)) as any;
                                         mediaList.value.push({
                                             type: "photo",
                                             title: `Photo ${++count}`,
-                                            url: changeUrl(item.url)
+                                            url
                                         });
                                         break;
                                     case "video":
@@ -271,10 +275,11 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                                         if (Array.isArray(variants)) {
                                             const variant = variants.sort((a, b) => (b.bit_rate || 0) - (a.bit_rate || 0))[0];
                                             if (variant) {
+                                                const url: UnwrapRef<SaveURL> = new SaveURL(variant.url) as any;
                                                 mediaList.value.push({
                                                     type: item.type,
                                                     title: `${item.type === "video" ? "Video" : "GIF"} ${++count}`,
-                                                    url: variant.url
+                                                    url
                                                 });
                                             }
                                         }
@@ -325,9 +330,10 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
                                 parentDate.rel = "noopener noreferrer";
                             }
                         }
+                        const avatar: UnwrapRef<SaveURL> = new SaveURL(user.profile_image_url) as any;
                         usersList.value.push({
                             username: user.screen_name,
-                            avatar: user.profile_image_url
+                            avatar
                         });
                     }
                     const scripts = content.querySelectorAll<HTMLScriptElement>(".embedded-tweet-container script");
@@ -575,19 +581,22 @@ $menu-flyout-item-foreground-disabled: colors.$text-fill-color-disabled;
     a.menu-flyout-item {
         color: $menu-flyout-item-foreground;
 
-        &:not(:disabled):hover {
-            color: $menu-flyout-item-foreground-pointer-over;
+        &[href]:not([aria-disabled="true"]) {
+            &:hover {
+                color: $menu-flyout-item-foreground-pointer-over;
+            }
+
+            &:active {
+                color: $menu-flyout-item-foreground-pressed;
+            }
+
+            &:focus {
+                color: $menu-flyout-item-foreground;
+            }
         }
 
-        &:not(:disabled):active {
-            color: $menu-flyout-item-foreground-pressed;
-        }
-
-        &:not(:disabled):focus {
-            color: $menu-flyout-item-foreground;
-        }
-
-        &:disabled {
+        &:not([href]),
+        &[aria-disabled="true"] {
             color: $menu-flyout-item-foreground-disabled;
         }
 

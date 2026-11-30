@@ -53,24 +53,26 @@ $settings-expander-item-padding: 8px 44px 8px 58px;
             margin-left: 4px;
         }
 
-        &:not(:disabled):hover {
-            background: colors.$control-fill-color-secondary;
-            color: colors.$text-fill-color-primary;
-            border-bottom: expander.$expander-header-border-thickness solid colors.$control-stroke-color-secondary;
+        &:not(:disabled) {
+            &:hover {
+                background: colors.$control-fill-color-secondary;
+                color: colors.$text-fill-color-primary;
+                border-bottom: expander.$expander-header-border-thickness solid colors.$control-stroke-color-secondary;
 
-            .expand-collapse-chevron-border {
-                background: expander.$expander-chevron-background;
-                border-color: expander.$expander-chevron-border;
+                .expand-collapse-chevron-border {
+                    background: expander.$expander-chevron-background;
+                    border-color: expander.$expander-chevron-border;
+                }
             }
-        }
 
-        &:not(:disabled):active {
-            background: colors.$control-fill-color-tertiary;
-            color: colors.$text-fill-color-secondary;
+            &:active {
+                background: colors.$control-fill-color-tertiary;
+                color: colors.$text-fill-color-secondary;
 
-            .expand-collapse-chevron-border {
-                background: expander.$expander-chevron-background;
-                border-color: expander.$expander-chevron-border;
+                .expand-collapse-chevron-border {
+                    background: expander.$expander-chevron-background;
+                    border-color: expander.$expander-chevron-border;
+                }
             }
         }
 

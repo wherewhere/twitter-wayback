@@ -9,16 +9,18 @@ a {
     color: $hyperlink-foreground;
     text-decoration: $hyperlink-underline-decoration;
 
-    &:hover {
-        color: $hyperlink-foreground-pointer-over;
-    }
+    &[href]:not([aria-disabled="true"]) {
+        &:hover {
+            color: $hyperlink-foreground-pointer-over;
+        }
 
-    &:active {
-        color: $hyperlink-foreground-pressed;
+        &:active {
+            color: $hyperlink-foreground-pressed;
+        }
     }
 
     &:not([href]),
-    &:not([href]):hover {
+    &[aria-disabled="true"] {
         color: $accent-text-fill-color-disabled;
     }
 }

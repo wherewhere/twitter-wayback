@@ -47,18 +47,20 @@ textarea {
     transition: background-color $control-faster-animation-duration ease-in-out,
         border-bottom-color $control-faster-animation-duration ease-in-out;
 
-    &:not(:disabled):hover {
-        color: $text-control-foreground-pointer-over;
-        background: $text-control-background-pointer-over;
-    }
+    &:not(:disabled) {
+        &:hover {
+            color: $text-control-foreground-pointer-over;
+            background: $text-control-background-pointer-over;
+        }
 
-    &:not(:disabled):active,
-    &:not(:disabled):focus:not(:active) {
-        outline: none;
-        padding: $text-control-theme-padding-focused;
-        color: $text-control-foreground-focused;
-        background: $text-control-background-focused;
-        border-bottom: $text-control-border-theme-thickness-focused solid $system-accent-color-dark1;
+        &:active,
+        &:focus {
+            outline: none;
+            padding: $text-control-theme-padding-focused;
+            color: $text-control-foreground-focused;
+            background: $text-control-background-focused;
+            border-bottom: $text-control-border-theme-thickness-focused solid $system-accent-color-dark1;
+        }
     }
 
     &:disabled {

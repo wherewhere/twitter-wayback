@@ -45,15 +45,17 @@ select {
     line-height: $content-control-line-height;
     transition: background-color $control-faster-animation-duration ease-in-out;
 
-    &:not(:disabled):hover {
-        color: $button-foreground-pointer-over;
-        background: padding-box $button-background-pointer-over;
-    }
+    &:not(:disabled) {
+        &:hover {
+            color: $button-foreground-pointer-over;
+            background: padding-box $button-background-pointer-over;
+        }
 
-    &:not(:disabled):active {
-        color: $button-foreground-pressed;
-        background: padding-box $button-background-pressed;
-        border: $button-border-theme-thickness solid $button-border-pressed;
+        &:active {
+            color: $button-foreground-pressed;
+            background: padding-box $button-background-pressed;
+            border: $button-border-theme-thickness solid $button-border-pressed;
+        }
     }
 
     &:disabled {
@@ -70,15 +72,17 @@ select {
         border-right: $button-border-theme-thickness solid $control-stroke-color-on-accent-default;
         border-bottom: $button-border-theme-thickness solid $control-stroke-color-on-accent-secondary;
 
-        &:not(:disabled):hover {
-            color: $accent-button-foreground-pointer-over;
-            background: $accent-button-background-pointer-over;
-        }
+        &:not(:disabled) {
+            &:hover {
+                color: $accent-button-foreground-pointer-over;
+                background: $accent-button-background-pointer-over;
+            }
 
-        &:not(:disabled):active {
-            color: $accent-button-foreground-pressed;
-            background: $accent-button-background-pressed;
-            border: $button-border-theme-thickness solid $accent-button-border-pressed;
+            &:active {
+                color: $accent-button-foreground-pressed;
+                background: $accent-button-background-pressed;
+                border: $button-border-theme-thickness solid $accent-button-border-pressed;
+            }
         }
 
         &:disabled {

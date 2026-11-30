@@ -31,32 +31,34 @@ $combobox-item-scale-animation-duration: colors.$control-fast-animation-duration
         min-block-size: auto;
         background: $combobox-item-background;
 
-        &:not(:disabled):hover {
-            background: $combobox-item-background-pointer-over;
-        }
+        &:not(:disabled) {
+            &:hover {
+                background: $combobox-item-background-pointer-over;
+            }
 
-        &:not(:disabled):active {
-            background: $combobox-item-background-pressed;
+            &:active {
+                background: $combobox-item-background-pressed;
+            }
+
+            &:checked {
+                background: $combobox-item-background-selected;
+
+                &:hover {
+                    background: $combobox-item-background-selected-pointer-over;
+                }
+
+                &:active {
+                    background: $combobox-item-background-selected-pressed;
+                }
+            }
         }
 
         &:disabled {
             background: $combobox-item-background-disabled;
-        }
 
-        &:not(:disabled):checked {
-            background: $combobox-item-background-selected;
-        }
-
-        &:not(:disabled):checked:hover {
-            background: $combobox-item-background-selected-pointer-over;
-        }
-
-        &:not(:disabled):checked:active {
-            background: $combobox-item-background-selected-pressed;
-        }
-
-        &:disabled:checked {
-            background: $combobox-item-background-selected-disabled;
+            &:checked {
+                background: $combobox-item-background-selected-disabled;
+            }
         }
 
         &::checkmark {

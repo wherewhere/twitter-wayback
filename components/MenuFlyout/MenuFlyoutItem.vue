@@ -1,5 +1,5 @@
 <template>
-    <component :is="tag" class="menu-flyout-item">
+    <component :is="tag" class="menu-flyout-item" :disabled="disabled" :aria-disabled="disabled">
         <component v-if="icon" class="icon-root" :is="icon" />
         <span class="text-block">{{ text }}</span>
     </component>
@@ -11,7 +11,8 @@ import type { Component } from "vue";
 const { tag = "div" } = defineProps<{
     icon?: Component,
     text?: string,
-    tag?: keyof HTMLElementTagNameMap | Component
+    tag?: keyof HTMLElementTagNameMap | Component,
+    disabled?: boolean
 }>();
 </script>
 
@@ -52,14 +53,16 @@ a.menu-flyout-item:focus {
     cursor: pointer;
     transition: background-color colors.$control-faster-animation-duration ease-in-out;
 
-    &:not(:disabled):hover {
-        background-color: $menu-flyout-item-background-pointer-over;
-        color: $menu-flyout-item-foreground-pointer-over;
-    }
+    &:not(:disabled) {
+        &:hover {
+            background-color: $menu-flyout-item-background-pointer-over;
+            color: $menu-flyout-item-foreground-pointer-over;
+        }
 
-    &:not(:disabled):active {
-        background-color: $menu-flyout-item-background-pressed;
-        color: $menu-flyout-item-foreground-pressed;
+        &:active {
+            background-color: $menu-flyout-item-background-pressed;
+            color: $menu-flyout-item-foreground-pressed;
+        }
     }
 
     &:disabled {

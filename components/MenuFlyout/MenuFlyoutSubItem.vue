@@ -117,14 +117,16 @@ $default-menu-show-delay: 400ms;
         transition: background-color colors.$control-faster-animation-duration ease-in-out;
         anchor-name: --menu-flyout-sub-item;
 
-        &:not(:disabled):hover {
-            background-color: $menu-flyout-sub-item-background-pointer-over;
-            color: $menu-flyout-sub-item-foreground-pointer-over;
-        }
+        &:not(:disabled) {
+            &:hover {
+                background-color: $menu-flyout-sub-item-background-pointer-over;
+                color: $menu-flyout-sub-item-foreground-pointer-over;
+            }
 
-        &:not(:disabled):active {
-            background-color: $menu-flyout-sub-item-background-pressed;
-            color: $menu-flyout-sub-item-foreground-pressed;
+            &:active {
+                background-color: $menu-flyout-sub-item-background-pressed;
+                color: $menu-flyout-sub-item-foreground-pressed;
+            }
         }
 
         &:disabled {
