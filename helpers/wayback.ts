@@ -108,22 +108,13 @@ export async function* getTwitterPosts(username: string, from?: string, to?: str
 
 import { computed, shallowRef } from "vue";
 
-declare const _wb_wombat: {
-    rewrite_url(url: string): string;
-    extract_orig(url: string): string;
-} | undefined;
-const isWayback = typeof _wb_wombat !== "undefined";
-
 async function checkAccessibleAsync(url: string, isAvailable: { value: boolean | undefined }) {
-    if (!isWayback && url.startsWith("https://video.twimg.com/")) {
-        isAvailable.value = true;
+    try {
+        const response = await fetch(url, { method: "HEAD", referrerPolicy: "no-referrer" });
+        isAvailable.value = response.ok;
     }
-    else {
-        const request = new XMLHttpRequest();
-        request.open("HEAD", url, true);
-        request.onload = () => isAvailable.value = request.status >= 200 && request.status < 300;
-        request.onerror = () => isAvailable.value = false;
-        request.send();
+    catch {
+        isAvailable.value = false;
     }
 }
 
