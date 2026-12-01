@@ -108,25 +108,30 @@ export async function* getTwitterPosts(username: string, from?: string, to?: str
 
 import { computed, shallowRef } from "vue";
 
-async function checkAccessibleAsync(url: string, isAvailable: { value: boolean | undefined }) {
+async function checkAccessibleAsync(url: string, result: { value?: boolean }) {
     try {
         const response = await fetch(url, { method: "HEAD", referrerPolicy: "no-referrer" });
-        isAvailable.value = response.ok;
+        result.value = response.ok;
     }
     catch {
-        isAvailable.value = false;
+        result.value = false;
     }
 }
 
+function checkUrl(url: string, result: { value?: boolean }) {
+    const value = result.value;
+    if (typeof value === "undefined") {
+        checkAccessibleAsync(url, result);
+    }
+    return value;
+}
+
 export class SaveURL {
-    #isAvailable = shallowRef<boolean>();
-    isAvailable = computed(() => {
-        const value = this.#isAvailable.value;
-        if (typeof value === "undefined") {
-            checkAccessibleAsync(this.url, this.#isAvailable);
-        }
-        return value;
-    });
+    readonly #live = shallowRef<boolean>();
+    readonly live = computed(() => checkUrl(this.url, this.#live));
+
+    readonly #saved = shallowRef<boolean>();
+    readonly saved = computed(() => checkUrl(this.wayback, this.#saved));
 
     constructor(public readonly url: string) { }
 
@@ -135,5 +140,8 @@ export class SaveURL {
     }
     get saveEmbed() {
         return `https://web.archive.org/save/_embed/${this.url}`;
+    }
+    get wayback() {
+        return `https://web.archive.org/web/${this.url}`;
     }
 }

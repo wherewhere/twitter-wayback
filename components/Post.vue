@@ -52,11 +52,15 @@
             <MenuFlyoutSubItem v-if="usersList.length || mediaList.length" :icon="Save16Regular" text="Save">
                 <MenuFlyoutItem v-for="user in usersList" :icon="Person16Regular" :text="user.username" tag="a"
                     :title="user.avatar.url" :href="user.avatar.save" target="_blank" rel="noopener noreferrer"
-                    :disabled="!user.avatar.isAvailable" />
+                    :disabled="!user.avatar.live">
+                    <CheckmarkCircle12Filled v-if="user.avatar.saved" class="success-icon" title="Saved" />
+                </MenuFlyoutItem>
                 <MenuFlyoutSeparator v-if="usersList.length && mediaList.length" />
                 <MenuFlyoutItem v-for="media in mediaList" :icon="getMediaIcon(media.type)" :text="media.title" tag="a"
                     :title="media.url.url" :href="media.url.save" target="_blank" rel="noopener noreferrer"
-                    :disabled="!media.url.isAvailable" />
+                    :disabled="!media.url.live">
+                    <CheckmarkCircle12Filled v-if="media.url.saved" class="success-icon" title="Saved" />
+                </MenuFlyoutItem>
             </MenuFlyoutSubItem>
             <MenuFlyoutItem v-if="element" :icon="showInfo ? ContactCardGeneric16Regular : Info16Regular"
                 :text="showInfo ? 'Tweet' : 'Message'" @click="showInfo = !showInfo" />
@@ -555,14 +559,18 @@ $menu-flyout-item-foreground-disabled: colors.$text-fill-color-disabled;
             width: 10px;
             height: 10px;
         }
+    }
 
-        .error-icon {
-            fill: colors.$system-fill-color-critical;
-        }
+    .error-icon {
+        fill: colors.$system-fill-color-critical;
+    }
 
-        .success-icon {
-            fill: colors.$system-fill-color-success;
-        }
+    .success-icon {
+        fill: colors.$system-fill-color-success;
+    }
+
+    .menu-flyout-item .success-icon {
+        margin-left: 12px;
     }
 
     .error {

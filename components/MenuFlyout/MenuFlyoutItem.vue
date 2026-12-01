@@ -2,6 +2,7 @@
     <component :is="tag" class="menu-flyout-item" :disabled="disabled" :aria-disabled="disabled">
         <component v-if="icon" class="icon-root" :is="icon" />
         <span class="text-block">{{ text }}</span>
+        <slot></slot>
     </component>
 </template>
 
