@@ -448,12 +448,13 @@ async function getPosts(username: string, tweet?: string) {
         else {
             let temp = source = [] as WaybackItem[];
             posts.value = [];
-            for await (const post of getTwitterPosts(username, getDateString(fromDate.value), getDateString(toDate.value))) {
+            const sort = sortOrder.value === "newest" ? "reverse" : undefined;
+            for await (const post of getTwitterPosts(username, sort, getDateString(fromDate.value), getDateString(toDate.value))) {
                 temp.push(post);
             }
-            temp = sortOrder.value === "newest"
-                ? temp.sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
-                : temp.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+            temp = temp.sort(sortOrder.value === "newest"
+                ? (a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0)
+                : (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
             const count = Math.max(3, Math.floor(window.innerHeight / 200) * Math.floor((window.innerWidth / 420)));
             posts.value.push(...temp.slice(0, count));
             source = temp.slice(count);
@@ -490,7 +491,7 @@ onMounted(async () => {
         modelContext.registerTool({
             name: "wayback",
             title: "Fetch archived posts",
-            description: "Fetch archived Twitter posts using the current settings. Use get_settings to inspect them or set_settings to replace them before fetching. Post type filters affect display, not the returned records. An empty array may mean no posts, a fetch error, or another fetch in progress.",
+            description: "Fetch archived Twitter posts using the current settings. Use get_settings to inspect them or set_settings to replace them before fetching. Ensure the 'Allow CORS' browser extension is enabled unless the target page is served by web.archive.org. Post type filters affect display, not the returned records. An empty array may mean no posts, a fetch error, or another fetch in progress.",
             outputSchema,
             async execute() {
                 const result = await getPosts(username.value, tweet.value);

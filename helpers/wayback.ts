@@ -7,6 +7,7 @@ function getApi(params: Record<string, string> & Partial<{
     output: string,
     fl: string,
     filter: string,
+    sort?: "regular" | "reverse" | "closest",
     from?: string,
     to?: string
 }>) {
@@ -94,7 +95,7 @@ export async function getTwitterPost(username: string, tweet: string, from?: str
     }
 }
 
-export async function* getTwitterPosts(username: string, from?: string, to?: string) {
+export async function* getTwitterPosts(username: string, sort?: "regular" | "reverse" | "closest", from?: string, to?: string) {
     if (!username) { return; }
     const params: Parameters<typeof getApi>[0] = {
         url: `twitter.com/${username}/status/`,
@@ -104,6 +105,7 @@ export async function* getTwitterPosts(username: string, from?: string, to?: str
         fl: "original,mimetype,timestamp,groupcount",
         filter: "!statuscode:[45].."
     }
+    if (sort) { params.sort = sort; }
     if (from) { params.from = from; }
     if (to) { params.to = to; }
     const url = getApi(params);
