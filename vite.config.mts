@@ -55,6 +55,9 @@ export default defineConfig({
                     groups: [{
                         name: "runtime-core",
                         test: /\/@vue\/runtime-core\/|plugin-vue:/
+                    }, {
+                        name: "webmcp-polyfill",
+                        test: "@w3c/webmcp-polyfill"
                     }]
                 }
             }

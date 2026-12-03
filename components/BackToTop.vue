@@ -21,7 +21,7 @@ const isShow = computed(() => scrollPercent.value >= 1);
 onMounted(() => {
     addEventListener("scroll", () => {
         const contentHeight = document.body.scrollHeight - innerHeight;
-        scrollPercent.value = contentHeight > 0 ? Math.min(100 * (window.scrollY ?? pageYOffset) / contentHeight, 100) : 0;
+        scrollPercent.value = contentHeight > 0 ? Math.min(100 * pageYOffset / contentHeight, 100) : 0;
     }, { passive: true });
 });
 </script>

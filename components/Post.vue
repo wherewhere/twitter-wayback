@@ -114,14 +114,14 @@ const TwitterMobile = defineAsyncComponent({
 });
 
 export type PostType = {
-    replies: boolean | undefined,
-    retweets: boolean | undefined,
-    quotes: boolean | undefined,
-    media: boolean | undefined,
+    replies?: boolean,
+    retweets?: boolean,
+    quotes?: boolean,
+    media?: boolean,
 };
 
 const { post, type } = defineProps<{
-    post: InstanceType<typeof WaybackItem>,
+    post: WaybackItem,
     type: PostType
 }>();
 
@@ -419,10 +419,10 @@ function copy() {
     return navigator.clipboard.writeText(post.original);
 }
 
-async function getTwitterPosts(post: InstanceType<typeof WaybackItem>) {
+async function getTwitterPosts(post: WaybackItem) {
     const data = await post.fetch();
     if (Array.isArray(data)) {
-        const result: InstanceType<typeof WaybackItem>[] = [];
+        const result: WaybackItem[] = [];
         for (const item of data.slice(1)) {
             if (Array.isArray(item)) {
                 const [original, mimetype, timestamp, groupcount] = item;
@@ -436,7 +436,7 @@ async function getTwitterPosts(post: InstanceType<typeof WaybackItem>) {
     }
 }
 
-const list = shallowRef<InstanceType<typeof WaybackItem>[]>();
+const list = shallowRef<WaybackItem[]>();
 function getList() {
     return list.value?.length ? list.value : [post];
 }
@@ -499,7 +499,7 @@ async function refresh() {
     }
 }
 
-async function switchPost(post: InstanceType<typeof WaybackItem>) {
+async function switchPost(post: WaybackItem) {
     try {
         if (status.value === "loading" || post.selected || !list.value) { return; }
         status.value = "loading";

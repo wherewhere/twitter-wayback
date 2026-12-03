@@ -158,7 +158,7 @@
             <FadeTransition>
                 <ProgressRing v-if="isLoading" class="refresh-ring" />
                 <ListView v-else-if="posts.length" class="masonry">
-                    <Post v-for="value in posts" :key="value.id" :post="value" :type="type" />
+                    <Post v-for="value in posts" :key="value.id.toString()" :post="value" :type="type" />
                 </ListView>
                 <output v-else-if="error">
                     Error fetching posts:<br />
@@ -181,6 +181,7 @@ import { useSeoMeta } from "@unhead/vue";
 import { useAnalytics } from "./helpers/analytics";
 import { name, description, keywords } from "./package.json";
 import { getTwitterPost, getTwitterPosts, type WaybackItem } from "./helpers/wayback";
+import { inputSchema, outputSchema } from "./helpers/schema";
 import ContentDialog from "./components/ContentDialog.vue";
 import SettingsCard from "./components/Settings/SettingsCard.vue";
 import SettingsExpander from "./components/Settings/SettingsExpander.vue";
@@ -244,8 +245,8 @@ const tweet = shallowRef('');
 watch(input, (newValue, oldValue) => {
     if (newValue !== oldValue) {
         const match = newValue.trim().match(/^(?:(?:https?:\/\/)?(?:www\.)?(?:x|twitter)\.com\/)?@?([A-Za-z0-9_]{1,15})(?:\/status\/(\d+))?\/?(?:[?#].*)?$/);
-        username.value = match?.[1] ?? '';
-        tweet.value = match?.[2] ?? '';
+        username.value = match?.[1] || '';
+        tweet.value = match?.[2] || '';
     }
 });
 
@@ -257,15 +258,10 @@ function setInput(username: string, tweet?: string) {
 }
 
 const sortOrder = shallowRef<"oldest" | "newest">("oldest");
-const fromDate = shallowRef<string | null>(null);
-const toDate = shallowRef<string | null>(null);
+const fromDate = shallowRef<string>();
+const toDate = shallowRef<string>();
 
-const type = ref<PostType>({
-    replies: undefined,
-    retweets: undefined,
-    quotes: undefined,
-    media: undefined
-});
+const type = ref<PostType>({});
 
 function setSeoMeta(username: string, tweet?: string) {
     meta.patch({
@@ -281,27 +277,78 @@ function setSeoMeta(username: string, tweet?: string) {
     setInput(username, tweet);
 }
 
-let hashChanged = false;
-function loadSettings() {
-    if (hashChanged) {
-        hashChanged = false;
-        return;
-    }
-    const hash = location.hash.substring(1);
-    if (hash) {
-        const params = new URLSearchParams(hash);
-        username.value = params.get("user") || '';
-        tweet.value = params.get("tweet") || '';
-        sortOrder.value = params.get("sort") as "oldest" | "newest" || "oldest";
-        fromDate.value = params.get("from");
-        toDate.value = params.get("to");
-        const postType: PostType = {
-            replies: undefined,
-            retweets: undefined,
-            quotes: undefined,
-            media: undefined
-        };
-        const includes = params.get("includes")?.split(',');
+const settings = {
+    get value() {
+        class JSONArray extends Array<"replies" | "retweets" | "quotes" | "media"> {
+            toString() {
+                return this.join(',');
+            }
+        }
+        const settings: {
+            user?: string;
+            tweet?: string;
+            sort?: "oldest" | "newest";
+            from?: string;
+            to?: string;
+            includes?: JSONArray;
+            excludes?: JSONArray;
+        } = {};
+        if (username.value) {
+            settings.user = username.value;
+        }
+        if (tweet.value) {
+            settings.tweet = tweet.value;
+        }
+        if (sortOrder.value !== "oldest") {
+            settings.sort = sortOrder.value;
+        }
+        if (fromDate.value) {
+            settings.from = fromDate.value;
+        }
+        if (toDate.value) {
+            settings.to = toDate.value;
+        }
+        const includes = new JSONArray(), excludes = new JSONArray();
+        if (type.value.replies === true) {
+            includes.push("replies");
+        }
+        else if (type.value.replies === false) {
+            excludes.push("replies");
+        }
+        if (type.value.retweets === true) {
+            includes.push("retweets");
+        }
+        else if (type.value.retweets === false) {
+            excludes.push("retweets");
+        }
+        if (type.value.quotes === true) {
+            includes.push("quotes");
+        }
+        else if (type.value.quotes === false) {
+            excludes.push("quotes");
+        }
+        if (type.value.media === true) {
+            includes.push("media");
+        }
+        else if (type.value.media === false) {
+            excludes.push("media");
+        }
+        if (includes.length) {
+            settings.includes = includes;
+        }
+        if (excludes.length) {
+            settings.excludes = excludes;
+        }
+        return settings;
+    },
+    set value(value) {
+        username.value = value.user || '';
+        tweet.value = value.tweet || '';
+        sortOrder.value = value.sort || "oldest";
+        fromDate.value = value.from;
+        toDate.value = value.to;
+        const postType: PostType = {};
+        const includes = value.includes;
         if (includes?.length) {
             if (includes.includes("replies")) {
                 postType.replies = true;
@@ -316,7 +363,7 @@ function loadSettings() {
                 postType.media = true;
             }
         }
-        const excludes = params.get("excludes")?.split(',');
+        const excludes = value.excludes;
         if (excludes?.length) {
             if (excludes.includes("replies")) {
                 postType.replies = false;
@@ -333,71 +380,41 @@ function loadSettings() {
         }
         type.value = postType;
     }
+};
+
+let hashChanged = false;
+function loadSettings() {
+    if (hashChanged) {
+        hashChanged = false;
+        return;
+    }
+    const hash = location.hash.substring(1);
+    if (hash) {
+        const params = new URLSearchParams(hash);
+        settings.value = new Proxy(params, {
+            get(target, prop) {
+                const value = target.get(prop as string);
+                switch (prop) {
+                    case "includes":
+                    case "excludes":
+                        return value?.split(',');
+                    default:
+                        return value;
+                }
+            }
+        }) as any;
+    }
     else {
-        username.value = '';
-        tweet.value = '';
+        username.value = tweet.value = '';
         sortOrder.value = "oldest";
-        fromDate.value = null;
-        toDate.value = null;
-        type.value = {
-            replies: undefined,
-            retweets: undefined,
-            quotes: undefined,
-            media: undefined
-        };
+        fromDate.value = toDate.value = undefined;
+        type.value = {};
     }
     setSeoMeta(username.value, tweet.value);
 }
 
 function setSettings() {
-    const settings: Record<string, string> = {};
-    if (username.value) {
-        settings.user = username.value;
-    }
-    if (tweet.value) {
-        settings.tweet = tweet.value;
-    }
-    if (sortOrder.value !== "oldest") {
-        settings.sort = sortOrder.value;
-    }
-    if (fromDate.value) {
-        settings.from = fromDate.value;
-    }
-    if (toDate.value) {
-        settings.to = toDate.value;
-    }
-    const includes = [], excludes = [];
-    if (type.value.replies === true) {
-        includes.push("replies");
-    }
-    else if (type.value.replies === false) {
-        excludes.push("replies");
-    }
-    if (type.value.retweets === true) {
-        includes.push("retweets");
-    }
-    else if (type.value.retweets === false) {
-        excludes.push("retweets");
-    }
-    if (type.value.quotes === true) {
-        includes.push("quotes");
-    }
-    else if (type.value.quotes === false) {
-        excludes.push("quotes");
-    }
-    if (type.value.media === true) {
-        includes.push("media");
-    }
-    else if (type.value.media === false) {
-        excludes.push("media");
-    }
-    if (includes.length) {
-        settings.includes = includes.join(',');
-    }
-    if (excludes.length) {
-        settings.excludes = excludes.join(',');
-    }
-    const hash = '#' + new URLSearchParams(settings).toString();
+    const hash = '#' + new URLSearchParams(settings.value as Record<string, string>).toString();
     if (location.hash !== hash) {
         hashChanged = true;
         location.hash = hash;
@@ -408,11 +425,11 @@ function setSettings() {
 addEventListener("hashchange", loadSettings);
 
 const isLoading = shallowRef(false);
-let source: InstanceType<typeof WaybackItem>[] = [];
+let source: readonly WaybackItem[] = [];
 const error = ref<unknown>();
-const posts = ref<InstanceType<typeof WaybackItem>[]>([]);
+const posts = ref<WaybackItem[]>([]);
 async function getPosts(username: string, tweet?: string) {
-    if (isLoading.value) { return; }
+    if (isLoading.value) { return []; }
     isLoading.value = true;
     try {
         setSettings();
@@ -421,29 +438,32 @@ async function getPosts(username: string, tweet?: string) {
             source = posts.value = [];
             const post = await getTwitterPost(username, tweet, getDateString(fromDate.value), getDateString(toDate.value));
             if (post) {
-                posts.value = [post];
+                return posts.value = [post];
             }
             else {
                 error.value = `No post found for tweet ID ${tweet}`;
+                return [];
             }
         }
         else {
-            source = [];
+            let temp = source = [] as WaybackItem[];
             posts.value = [];
             for await (const post of getTwitterPosts(username, getDateString(fromDate.value), getDateString(toDate.value))) {
-                source.push(post);
+                temp.push(post);
             }
-            source = sortOrder.value === "newest"
-                ? source.reverse().sort((a, b) => b.id - a.id)
-                : source.sort((a, b) => a.id - b.id);
+            temp = sortOrder.value === "newest"
+                ? temp.sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
+                : temp.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
             const count = Math.max(3, Math.floor(window.innerHeight / 200) * Math.floor((window.innerWidth / 420)));
-            posts.value.push(...source.slice(0, count));
-            source = source.slice(count);
+            posts.value.push(...temp.slice(0, count));
+            source = temp.slice(count);
+            return temp;
         }
     }
     catch (e) {
         console.error(e);
         error.value = e;
+        return [];
     }
     finally {
         isLoading.value = false;
@@ -451,18 +471,59 @@ async function getPosts(username: string, tweet?: string) {
 }
 
 function onScroll() {
-    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 500) {
-        if (source.length > 0) {
-            posts.value.push(...source.slice(0, 3));
-            source = source.slice(3);
-        }
+    if (!isLoading.value && source.length
+        && (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 500) {
+        posts.value.push(...source.slice(0, 3));
+        source = source.slice(3);
     }
 }
 
-onMounted(() => {
+onMounted(async () => {
     addEventListener("scroll", onScroll);
     addEventListener("resize", onScroll);
     loadSettings();
+    if (!document.modelContext) {
+        await import("@w3c/webmcp-polyfill").then(x => x.installWebMCP());
+    }
+    const modelContext = document.modelContext;
+    if (modelContext) {
+        modelContext.registerTool({
+            name: "wayback",
+            title: "Fetch archived posts",
+            description: "Fetch archived Twitter posts using the current settings. Use get_settings to inspect them or set_settings to replace them before fetching. Post type filters affect display, not the returned records. An empty array may mean no posts, a fetch error, or another fetch in progress.",
+            outputSchema,
+            async execute() {
+                const result = await getPosts(username.value, tweet.value);
+                if (!result.length && error.value) {
+                    return error.value as any;
+                }
+                return result;
+            }
+        });
+        modelContext.registerTool({
+            name: "get_settings",
+            title: "Get settings",
+            description: "Get the current archive settings. Use before changing them with set_settings or fetching posts with wayback. Default or empty settings are omitted.",
+            outputSchema: inputSchema,
+            annotations: {
+                readOnlyHint: true
+            },
+            execute() {
+                return settings.value;
+            }
+        });
+        modelContext.registerTool({
+            name: "set_settings",
+            title: "Set settings",
+            description: "Replace the archive settings without fetching. Use get_settings to inspect the current settings first, and wayback to fetch with the new settings. Omitted or empty fields reset to their defaults; exclusion takes precedence for types in both lists.",
+            inputSchema,
+            execute(inputObject) {
+                settings.value = inputObject;
+                setInput(username.value, tweet.value);
+                return "ok";
+            }
+        });
+    }
 });
 </script>
 

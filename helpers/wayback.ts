@@ -15,8 +15,27 @@ function getApi(params: Record<string, string> & Partial<{
     return url;
 }
 
+class TweetID {
+    readonly value: bigint;
+    constructor(value: bigint | boolean | number | string) {
+        this.value = BigInt(value);
+    }
+    valueOf() {
+        return this.value;
+    }
+    toString() {
+        return this.value.toString();
+    }
+    toJSON() {
+        return this.toString();
+    }
+    [Symbol.toPrimitive](hint: string) {
+        return hint === "string" ? this.toString() : this.value;
+    }
+}
+
 export class WaybackItem {
-    readonly id: number;
+    readonly id: TweetID;
     readonly original: string;
     readonly mimetype: string;
     timestamp: string;
@@ -24,7 +43,7 @@ export class WaybackItem {
     selected: boolean;
 
     constructor(original: string, mimetype: string, timestamp: string, groupcount: string, selected = false) {
-        this.id = +(popString(original.split('/')) || 0);
+        this.id = new TweetID(popString(original.split('/')) || 0);
         this.original = original;
         this.mimetype = mimetype;
         this.timestamp = timestamp;
