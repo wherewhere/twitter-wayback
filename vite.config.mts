@@ -4,6 +4,7 @@ import svgLoader from "vite-svg-loader";
 import simpleHtmlPlugin from "vite-plugin-simple-html";
 import svgo from "postcss-svgo";
 import cssnano from "cssnano";
+import advanced from "cssnano/presets/advanced";
 
 export default defineConfig({
     base: "./",
@@ -30,7 +31,7 @@ export default defineConfig({
             plugins: [
                 svgo(),
                 cssnano({
-                    preset: "advanced"
+                    preset: advanced
                 })
             ]
         }

@@ -244,7 +244,7 @@ const tweet = shallowRef('');
 
 watch(input, (newValue, oldValue) => {
     if (newValue !== oldValue) {
-        const match = newValue.trim().match(/^(?:(?:https?:\/\/)?(?:www\.)?(?:x|twitter)\.com\/)?@?([A-Za-z0-9_]{1,15})(?:\/status\/(\d+))?\/?(?:[?#].*)?$/);
+        const match = newValue.trim().match(/^(?:(?:https?:\/\/)?(?:www\.)?(?:x|twitter)\.com\/)?@?([A-Za-z0-9_]{1,15})(?:\/status\/(\d+)(?:\/(?:video|photo)\/\d+)?)?\/?(?:[?#].*)?$/);
         username.value = match?.[1] || '';
         tweet.value = match?.[2] || '';
     }
@@ -430,8 +430,8 @@ const error = ref<unknown>();
 const posts = ref<WaybackItem[]>([]);
 async function getPosts(username: string, tweet?: string) {
     if (isLoading.value) { return []; }
-    isLoading.value = true;
     try {
+        isLoading.value = true;
         setSettings();
         error.value = undefined;
         if (tweet) {
