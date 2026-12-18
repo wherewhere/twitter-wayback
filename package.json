@@ -41,5 +41,8 @@
     "@w3c/webmcp-polyfill": "^0.2.0",
     "dialog-polyfill": "^0.5.0",
     "vue": "^3.0.0"
+  },
+  "overrides": {
+    "css-what": "^8.0.0"
   }
 }

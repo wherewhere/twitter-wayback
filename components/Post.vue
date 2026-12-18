@@ -53,13 +53,15 @@
                 <MenuFlyoutItem v-for="user in usersList" :icon="Person16Regular" :text="user.username" tag="a"
                     :title="user.avatar.url" :href="user.avatar.save" target="_blank" rel="noopener noreferrer"
                     :disabled="!user.avatar.live">
-                    <CheckmarkCircle12Filled v-if="user.avatar.saved" class="success-icon" title="Saved" />
+                    <CheckmarkCircle12Filled v-if="user.avatar.saved" class="success-icon" />
+                    <DismissCircle12Filled v-else-if="user.avatar.saved === false" class="error-icon" />
                 </MenuFlyoutItem>
                 <MenuFlyoutSeparator v-if="usersList.length && mediaList.length" />
                 <MenuFlyoutItem v-for="media in mediaList" :icon="getMediaIcon(media.type)" :text="media.title" tag="a"
                     :title="media.url.url" :href="media.url.save" target="_blank" rel="noopener noreferrer"
                     :disabled="!media.url.live">
-                    <CheckmarkCircle12Filled v-if="media.url.saved" class="success-icon" title="Saved" />
+                    <CheckmarkCircle12Filled v-if="media.url.saved" class="success-icon" />
+                    <DismissCircle12Filled v-else-if="media.url.saved === false" class="error-icon" />
                 </MenuFlyoutItem>
             </MenuFlyoutSubItem>
             <MenuFlyoutItem v-if="element" :icon="showInfo ? ContactCardGeneric16Regular : Info16Regular"

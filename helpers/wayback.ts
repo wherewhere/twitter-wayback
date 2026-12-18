@@ -16,21 +16,21 @@ function getApi(params: Record<string, string> & Partial<{
     return url;
 }
 
-class TweetID {
+class TweetID implements Object {
     readonly value: bigint;
     constructor(value: bigint | boolean | number | string) {
         this.value = BigInt(value);
     }
+    toString(radix?: number) {
+        return this.value.toString(radix);
+    }
     valueOf() {
         return this.value;
-    }
-    toString() {
-        return this.value.toString();
     }
     toJSON() {
         return this.toString();
     }
-    [Symbol.toPrimitive](hint: string) {
+    [Symbol.toPrimitive](hint: "string" | "number" | "default") {
         return hint === "string" ? this.toString() : this.value;
     }
 }
