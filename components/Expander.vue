@@ -27,4 +27,6 @@ const { expanded = false } = defineProps<{
 
 <style lang="scss" scoped>
 @use "../styles/controls/expander";
+
+@include expander.expander;
 </style>

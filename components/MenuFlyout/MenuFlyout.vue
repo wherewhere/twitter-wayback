@@ -83,7 +83,7 @@ if (!isAnchorNameSupported) {
 </script>
 
 <style lang="scss" scoped>
-@use "../../styles/colors.scss";
+@use "../../styles/colors";
 
 .menu-flyout {
     display: none;

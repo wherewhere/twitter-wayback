@@ -18,7 +18,7 @@ const { tag = "div" } = defineProps<{
 </script>
 
 <style lang="scss" scoped>
-@use "../../styles/colors.scss";
+@use "../../styles/colors";
 
 $menu-flyout-item-background: colors.$subtle-fill-color-transparent;
 $menu-flyout-item-background-pointer-over: colors.$subtle-fill-color-secondary;

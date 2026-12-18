@@ -3,7 +3,7 @@
 </template>
 
 <style lang="scss" scoped>
-@use "../../styles/colors.scss";
+@use "../../styles/colors";
 
 $menu-flyout-separator-background: colors.$divider-stroke-color-default;
 

@@ -74,7 +74,7 @@ if (!isAnchorNameSupported) {
 </script>
 
 <style lang="scss" scoped>
-@use "../../styles/colors.scss";
+@use "../../styles/colors";
 
 $menu-flyout-sub-item-background: colors.$subtle-fill-color-transparent;
 $menu-flyout-sub-item-background-pointer-over: colors.$subtle-fill-color-secondary;

@@ -5,7 +5,7 @@
 </template>
 
 <style lang="scss" scoped>
-@use "../../styles/colors.scss";
+@use "../../styles/colors";
 
 :deep(.list-view) {
     >.list-view {

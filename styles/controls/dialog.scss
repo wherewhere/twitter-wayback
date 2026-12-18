@@ -18,70 +18,72 @@ $content-dialog-title-margin-bottom: 12px;
 $content-dialog-padding: 24px;
 $content-dialog-separator-thickness: 1px;
 
-dialog {
-    scale: 1.05;
-    opacity: 0;
-    display: none;
-    flex-direction: column;
-    min-width: $content-dialog-min-width;
-    max-width: min(100%, $content-dialog-max-width);
-    min-height: $content-dialog-min-height;
-    max-height: min(100%, $content-dialog-max-height);
-    box-sizing: border-box;
-    overflow: auto;
-    color: $content-dialog-foreground;
-    fill: currentColor;
-    background: $content-dialog-background;
-    border: $content-dialog-border-width solid $content-dialog-border;
-    border-radius: $overlay-corner-radius;
-    font-family: $content-control-theme-font-family;
-    font-size: $content-control-font-size;
-    line-height: $content-control-line-height;
-    padding: 0;
-    transition: scale $control-faster-animation-duration cubic-bezier($control-fast-out-slow-in-key-spline),
-        opacity $control-faster-animation-duration linear,
-        display $control-faster-animation-duration allow-discrete,
-        overlay $control-faster-animation-duration allow-discrete;
-
-    @media screen and (max-width: $content-dialog-min-width) {
-        min-width: 0;
-    }
-
-    @media screen and (max-height: $content-dialog-min-height) {
-        min-height: 0;
-    }
-
-    &::backdrop,
-    &+:deep(.backdrop) {
+@mixin dialog {
+    dialog {
+        scale: 1.05;
         opacity: 0;
-        background: $content-dialog-smoke-fill;
-        transition: opacity $control-faster-animation-duration linear;
-    }
+        display: none;
+        flex-direction: column;
+        min-width: $content-dialog-min-width;
+        max-width: min(100%, $content-dialog-max-width);
+        min-height: $content-dialog-min-height;
+        max-height: min(100%, $content-dialog-max-height);
+        box-sizing: border-box;
+        overflow: auto;
+        color: $content-dialog-foreground;
+        fill: currentColor;
+        background: $content-dialog-background;
+        border: $content-dialog-border-width solid $content-dialog-border;
+        border-radius: $overlay-corner-radius;
+        font-family: $content-control-theme-font-family;
+        font-size: $content-control-font-size;
+        line-height: $content-control-line-height;
+        padding: 0;
+        transition: scale $control-faster-animation-duration cubic-bezier($control-fast-out-slow-in-key-spline),
+            opacity $control-faster-animation-duration linear,
+            display $control-faster-animation-duration allow-discrete,
+            overlay $control-faster-animation-duration allow-discrete;
 
-    &+:deep(.backdrop) {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-    }
+        @media screen and (max-width: $content-dialog-min-width) {
+            min-width: 0;
+        }
 
-    &[open] {
-        scale: 1;
-        opacity: 1;
-        display: flex;
-
-        @starting-style {
-            scale: 1.05;
-            opacity: 1;
+        @media screen and (max-height: $content-dialog-min-height) {
+            min-height: 0;
         }
 
         &::backdrop,
-        &+:deep(.backdrop) {
+        &+.backdrop {
+            opacity: 0;
+            background: $content-dialog-smoke-fill;
+            transition: opacity $control-faster-animation-duration linear;
+        }
+
+        &+.backdrop {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+        }
+
+        &[open] {
+            scale: 1;
             opacity: 1;
+            display: flex;
 
             @starting-style {
-                opacity: 0;
+                scale: 1.05;
+                opacity: 1;
+            }
+
+            &::backdrop,
+            &.backdrop {
+                opacity: 1;
+
+                @starting-style {
+                    opacity: 0;
+                }
             }
         }
     }

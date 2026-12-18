@@ -9,7 +9,7 @@ import ListView from "../ListView/ListView.vue";
 </script>
 
 <style lang="scss" scoped>
-@use "../../styles/colors.scss";
+@use "../../styles/colors";
 
 $menu-flyout-presenter-background: colors.$solid-background-fill-color-tertiary;
 $menu-flyout-presenter-border-brush: colors.$surface-stroke-color-flyout;

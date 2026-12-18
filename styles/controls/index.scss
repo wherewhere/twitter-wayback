@@ -1,5 +1,8 @@
 @use "./anchor";
 @use "./blockquote";
 @use "./button";
+@use "./dialog";
 @use "./input";
 @use "./options";
+
+@include dialog.dialog;

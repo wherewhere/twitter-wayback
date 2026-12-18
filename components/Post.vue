@@ -539,7 +539,7 @@ onMounted(refresh);
 </script>
 
 <style lang="scss" scoped>
-@use "../styles/colors.scss";
+@use "../styles/colors";
 
 $menu-flyout-item-foreground: colors.$text-fill-color-primary;
 $menu-flyout-item-foreground-pointer-over: colors.$text-fill-color-primary;
