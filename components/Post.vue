@@ -52,16 +52,20 @@
             <MenuFlyoutSubItem v-if="usersList.length || mediaList.length" :icon="Save16Regular" text="Save">
                 <MenuFlyoutItem v-for="user in usersList" :icon="Person16Regular" :text="user.username" tag="a"
                     :title="user.avatar.url" :href="user.avatar.save" target="_blank" rel="noopener noreferrer"
-                    :disabled="!user.avatar.live">
-                    <CheckmarkCircle12Filled v-if="user.avatar.saved" class="success-icon" />
-                    <DismissCircle12Filled v-else-if="user.avatar.saved === false" class="error-icon" />
+                    :disabled="check.live && !user.avatar.live">
+                    <span v-if="check.saved">
+                        <CheckmarkCircle12Filled v-if="user.avatar.saved" class="success-icon" />
+                        <DismissCircle12Filled v-else-if="user.avatar.saved === false" class="error-icon" />
+                    </span>
                 </MenuFlyoutItem>
                 <MenuFlyoutSeparator v-if="usersList.length && mediaList.length" />
                 <MenuFlyoutItem v-for="media in mediaList" :icon="getMediaIcon(media.type)" :text="media.title" tag="a"
                     :title="media.url.url" :href="media.url.save" target="_blank" rel="noopener noreferrer"
-                    :disabled="!media.url.live">
-                    <CheckmarkCircle12Filled v-if="media.url.saved" class="success-icon" />
-                    <DismissCircle12Filled v-else-if="media.url.saved === false" class="error-icon" />
+                    :disabled="check.live && !media.url.live">
+                    <span v-if="check.saved">
+                        <CheckmarkCircle12Filled v-if="media.url.saved" class="success-icon" />
+                        <DismissCircle12Filled v-else-if="media.url.saved === false" class="error-icon" />
+                    </span>
                 </MenuFlyoutItem>
             </MenuFlyoutSubItem>
             <MenuFlyoutItem v-if="element" :icon="showInfo ? ContactCardGeneric16Regular : Info16Regular"
@@ -122,9 +126,15 @@ export type PostType = {
     media?: boolean,
 };
 
+export type CheckType = {
+    live?: boolean,
+    saved?: boolean
+};
+
 const { post, type } = defineProps<{
     post: WaybackItem,
-    type: PostType
+    type: PostType,
+    check: CheckType
 }>();
 
 const card = useTemplateRef<HTMLElement>("card");

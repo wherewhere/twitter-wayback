@@ -1,5 +1,5 @@
 <template>
-    <dialog ref="dialog">
+    <dialog class="content-dialog" ref="dialog">
         <div class="dialog-space">
             <div class="content-scroll-viewer">
                 <div>

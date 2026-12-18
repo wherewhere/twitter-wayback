@@ -152,13 +152,44 @@
                         </ComboBox>
                     </SettingsCard>
                 </SettingsExpander>
+                <SettingsExpander>
+                    <template #icon>
+                        <CheckmarkCircle20Regular />
+                    </template>
+                    <template #header>
+                        <h3 id="settings-check" class="unset">Check</h3>
+                    </template>
+                    <template #description>
+                        Check the availability and archival status of the media.
+                    </template>
+                    <SettingsCard class="default-setting-expander-item settings-nowarp clickable"
+                        @click="() => check.live = !check.live">
+                        <template #header>
+                            <h4 id="settings-check-saved" class="unset">Live</h4>
+                        </template>
+                        <template #description>
+                            Check if the media is available on the web.
+                        </template>
+                        <input type="checkbox" name="live" v-model="check.live" />
+                    </SettingsCard>
+                    <SettingsCard class="default-setting-expander-item settings-nowarp clickable"
+                        @click="() => check.saved = !check.saved">
+                        <template #header>
+                            <h4 id="settings-check-saved" class="unset">Saved</h4>
+                        </template>
+                        <template #description>
+                            Check if the media is saved by the Wayback Machine.
+                        </template>
+                        <input type="checkbox" name="saved" v-model="check.saved" />
+                    </SettingsCard>
+                </SettingsExpander>
             </div>
         </ContentDialog>
         <main style="container-type: inline-size;">
             <FadeTransition>
                 <ProgressRing v-if="isLoading" class="refresh-ring" />
                 <ListView v-else-if="posts.length" class="masonry">
-                    <Post v-for="value in posts" :key="value.id.toString()" :post="value" :type="type" />
+                    <Post v-for="value in posts" :key="value.id.toString()" :post="value" :type="type" :check="check" />
                 </ListView>
                 <output v-else-if="error">
                     Error fetching posts:<br />
@@ -175,7 +206,7 @@
 
 <script lang="ts" setup>
 import "./types";
-import type { PostType } from "./components/Post.vue";
+import type { PostType, CheckType } from "./components/Post.vue";
 import { onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useSeoMeta } from "@unhead/vue";
 import { useAnalytics } from "./helpers/analytics";
@@ -199,6 +230,7 @@ import ContactCardGeneric16Regular from "@fluentui/svg-icons/icons/contact_card_
 import ArrowSort20Regular from "@fluentui/svg-icons/icons/arrow_sort_20_regular.svg?component";
 import Calendar20Regular from "@fluentui/svg-icons/icons/calendar_ltr_20_regular.svg?component";
 import GroupList20Regular from "@fluentui/svg-icons/icons/group_list_20_regular.svg?component";
+import CheckmarkCircle20Regular from "@fluentui/svg-icons/icons/checkmark_circle_20_regular.svg?component";
 
 const settingsFlyout = useTemplateRef("settings");
 async function openSettingsFlyout() {
@@ -261,7 +293,7 @@ const sortOrder = shallowRef<"oldest" | "newest">("oldest");
 const fromDate = shallowRef<string>();
 const toDate = shallowRef<string>();
 
-const type = ref<PostType>({});
+const type = shallowRef<PostType>({});
 
 function setSeoMeta(username: string, tweet?: string) {
     meta.patch({
@@ -277,9 +309,10 @@ function setSeoMeta(username: string, tweet?: string) {
     setInput(username, tweet);
 }
 
+const check = ref<CheckType>({ live: true, saved: true });
 const settings = {
     get value() {
-        class JSONArray extends Array<"replies" | "retweets" | "quotes" | "media"> {
+        class ParamArray<T extends string> extends Array<T> {
             toString() {
                 return this.join(',');
             }
@@ -290,8 +323,9 @@ const settings = {
             sort?: "oldest" | "newest";
             from?: string;
             to?: string;
-            includes?: JSONArray;
-            excludes?: JSONArray;
+            includes?: ParamArray<keyof PostType>;
+            excludes?: ParamArray<keyof PostType>;
+            nocheck?: ParamArray<keyof CheckType>;
         } = {};
         if (username.value) {
             settings.user = username.value;
@@ -308,7 +342,7 @@ const settings = {
         if (toDate.value) {
             settings.to = toDate.value;
         }
-        const includes = new JSONArray(), excludes = new JSONArray();
+        const includes = new ParamArray<keyof PostType>(), excludes = new ParamArray<keyof PostType>();
         if (type.value.replies === true) {
             includes.push("replies");
         }
@@ -338,6 +372,16 @@ const settings = {
         }
         if (excludes.length) {
             settings.excludes = excludes;
+        }
+        const nocheck = new ParamArray<keyof CheckType>();
+        if (check.value.live === false) {
+            nocheck.push("live");
+        }
+        if (check.value.saved === false) {
+            nocheck.push("saved");
+        }
+        if (nocheck.length) {
+            settings.nocheck = nocheck;
         }
         return settings;
     },
@@ -379,6 +423,10 @@ const settings = {
             }
         }
         type.value = postType;
+        const nochecks = value.nocheck;
+        check.value.live = !nochecks?.includes("live");
+        check.value.saved = !nochecks?.includes("saved");
+        console.log(check.value);
     }
 };
 
@@ -392,11 +440,12 @@ function loadSettings() {
     if (hash) {
         const params = new URLSearchParams(hash);
         settings.value = new Proxy(params, {
-            get(target, prop) {
-                const value = target.get(prop as string);
+            get(target, prop: string) {
+                const value = target.get(prop);
                 switch (prop) {
                     case "includes":
                     case "excludes":
+                    case "nocheck":
                         return value?.split(',');
                     default:
                         return value;
@@ -564,6 +613,15 @@ section {
         justify-content: space-between;
         max-width: calc(100vw - 16px);
         z-index: 10;
+    }
+}
+
+.content-dialog :deep(.content-scroll-viewer>div) {
+    overflow-y: auto;
+
+    .content {
+        overflow-y: auto;
+        scrollbar-width: thin;
     }
 }
 

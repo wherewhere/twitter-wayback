@@ -32,6 +32,21 @@ $settings-card-padding: 16px;
     border: 1px solid colors.$card-stroke-color-default;
     border-radius: colors.$control-corner-radius;
 
+    .clickable {
+        cursor: pointer;
+
+        &:hover {
+            background: colors.$control-fill-color-secondary;
+            color: colors.$text-fill-color-primary;
+            border-bottom: 1px solid colors.$control-stroke-color-secondary;
+        }
+
+        &:active {
+            background: colors.$control-fill-color-tertiary;
+            color: colors.$text-fill-color-secondary;
+        }
+    }
+
     .presenter {
         padding: $settings-card-padding;
     }

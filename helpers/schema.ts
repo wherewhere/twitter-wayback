@@ -52,6 +52,14 @@ export const inputSchema = {
                 type: string,
                 enum: postTypes
             }
+        },
+        nocheck: {
+            type: array,
+            description: "Whether to skip the check for media live or saved.",
+            items: {
+                type: string,
+                enum: ["live", "saved"]
+            }
         }
     }
 } as const;

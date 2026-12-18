@@ -99,7 +99,6 @@ $settings-expander-item-padding: 8px 44px 8px 58px;
             border: none;
             border-top: expander.$expander-header-border-thickness solid colors.$card-stroke-color-default;
             border-radius: 0;
-            box-shadow: none;
 
             .presenter {
                 padding: $settings-expander-item-padding;
@@ -107,6 +106,18 @@ $settings-expander-item-padding: 8px 44px 8px 58px;
 
             &:first-child {
                 border-top: none;
+            }
+
+            &.clickable {
+                &:hover {
+                    background: colors.$control-fill-color-secondary;
+                    color: colors.$text-fill-color-primary;
+                }
+
+                &:active {
+                    background: colors.$control-fill-color-tertiary;
+                    color: colors.$text-fill-color-secondary;
+                }
             }
         }
     }
