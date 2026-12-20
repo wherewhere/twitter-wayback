@@ -67,7 +67,7 @@
                     <template #description>
                         Filter posts by date range.
                     </template>
-                    <SettingsCard class="default-setting-expander-item">
+                    <SettingsCard class="default-settings-expander-item">
                         <template #header>
                             <h4 id="settings-date-from" class="unset">From</h4>
                         </template>
@@ -76,7 +76,7 @@
                         </template>
                         <input name="fromDate" type="date" v-model="fromDate" />
                     </SettingsCard>
-                    <SettingsCard class="default-setting-expander-item">
+                    <SettingsCard class="default-settings-expander-item">
                         <template #header>
                             <h4 id="settings-date-to" class="unset">To</h4>
                         </template>
@@ -99,7 +99,7 @@
                             Choose the type to display posts.
                         </span>
                     </template>
-                    <SettingsCard class="default-setting-expander-item">
+                    <SettingsCard class="default-settings-expander-item">
                         <template #header>
                             <h4 id="settings-type-replies" class="unset">Replies</h4>
                         </template>
@@ -112,7 +112,7 @@
                             <ComboBoxItem :value="false">Exclude</ComboBoxItem>
                         </ComboBox>
                     </SettingsCard>
-                    <SettingsCard class="default-setting-expander-item">
+                    <SettingsCard class="default-settings-expander-item">
                         <template #header>
                             <h4 id="settings-type-retweets" class="unset">Retweets</h4>
                         </template>
@@ -125,7 +125,7 @@
                             <ComboBoxItem :value="false">Exclude</ComboBoxItem>
                         </ComboBox>
                     </SettingsCard>
-                    <SettingsCard class="default-setting-expander-item">
+                    <SettingsCard class="default-settings-expander-item">
                         <template #header>
                             <h4 id="settings-type-quotes" class="unset">Quotes</h4>
                         </template>
@@ -138,7 +138,7 @@
                             <ComboBoxItem :value="false">Exclude</ComboBoxItem>
                         </ComboBox>
                     </SettingsCard>
-                    <SettingsCard class="default-setting-expander-item">
+                    <SettingsCard class="default-settings-expander-item">
                         <template #header>
                             <h4 id="settings-type-media" class="unset">Media</h4>
                         </template>
@@ -162,7 +162,7 @@
                     <template #description>
                         Check the availability and archival status of the media.
                     </template>
-                    <SettingsCard class="default-setting-expander-item settings-nowarp clickable"
+                    <SettingsCard class="default-settings-expander-item settings-nowarp clickable"
                         @click="() => check.live = !check.live">
                         <template #header>
                             <h4 id="settings-check-saved" class="unset">Live</h4>
@@ -170,9 +170,9 @@
                         <template #description>
                             Check if the media is available on the web.
                         </template>
-                        <input type="checkbox" name="live" v-model="check.live" />
+                        <input class="settings-checkbox" type="checkbox" name="live" v-model="check.live" />
                     </SettingsCard>
-                    <SettingsCard class="default-setting-expander-item settings-nowarp clickable"
+                    <SettingsCard class="default-settings-expander-item settings-nowarp clickable"
                         @click="() => check.saved = !check.saved">
                         <template #header>
                             <h4 id="settings-check-saved" class="unset">Saved</h4>
@@ -180,7 +180,7 @@
                         <template #description>
                             Check if the media is saved by the Wayback Machine.
                         </template>
-                        <input type="checkbox" name="saved" v-model="check.saved" />
+                        <input class="settings-checkbox" type="checkbox" name="saved" v-model="check.saved" />
                     </SettingsCard>
                 </SettingsExpander>
             </div>
@@ -623,6 +623,12 @@ section {
         overflow-y: auto;
         scrollbar-width: thin;
     }
+}
+
+.settings-card .settings-checkbox {
+    width: 12px;
+    height: 12px;
+    margin: 10px 0 10px 14px;
 }
 
 .masonry {

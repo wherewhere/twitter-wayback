@@ -90,11 +90,11 @@ $settings-expander-item-padding: 8px 44px 8px 58px;
     .expander-content {
         padding: 0;
 
-        div.setting-expander-content-grid {
+        div.settings-expander-content-grid {
             padding: $settings-expander-item-padding;
         }
 
-        .default-setting-expander-item {
+        .default-settings-expander-item {
             background: none;
             border: none;
             border-top: expander.$expander-header-border-thickness solid colors.$card-stroke-color-default;
