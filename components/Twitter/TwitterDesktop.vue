@@ -24,7 +24,11 @@
             align-items: center;
 
             >img {
-                top: auto !important;
+                max-width: 100%;
+                max-height: 100%;
+                width: auto !important;
+                height: auto !important;
+                inset: auto !important;
             }
         }
 
@@ -62,6 +66,7 @@
         .permalink {
             margin-bottom: 0;
             border-radius: inherit;
+            overflow-x: auto;
 
             .permalink-tweet-container .tweet {
                 border-radius: colors.$overlay-corner-radius colors.$overlay-corner-radius 0 0;

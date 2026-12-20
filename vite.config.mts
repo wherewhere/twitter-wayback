@@ -31,7 +31,10 @@ export default defineConfig({
             plugins: [
                 svgo(),
                 cssnano({
-                    preset: advanced
+                    preset: advanced,
+                    options: {
+                        discardUnused: { fontFace: false }
+                    }
                 })
             ]
         }

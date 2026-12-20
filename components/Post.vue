@@ -540,11 +540,14 @@ onMounted(refresh);
 
 <style lang="scss" scoped>
 @use "../styles/colors";
+@use "../styles/wayback";
 
 $menu-flyout-item-foreground: colors.$text-fill-color-primary;
 $menu-flyout-item-foreground-pointer-over: colors.$text-fill-color-primary;
 $menu-flyout-item-foreground-pressed: colors.$text-fill-color-primary;
 $menu-flyout-item-foreground-disabled: colors.$text-fill-color-disabled;
+
+@include wayback.wayback-font-face;
 
 .container {
     flex: 1;
@@ -561,6 +564,7 @@ $menu-flyout-item-foreground-disabled: colors.$text-fill-color-disabled;
     max-width: 100%;
     box-sizing: border-box;
     word-wrap: break-word;
+    overflow: hidden;
 
     .status {
         display: flex;
