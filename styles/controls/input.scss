@@ -54,7 +54,8 @@ textarea {
         }
 
         &:active,
-        &:focus {
+        &:focus,
+        &:focus-visible {
             outline: none;
             padding: $text-control-theme-padding-focused;
             color: $text-control-foreground-focused;

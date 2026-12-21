@@ -21,7 +21,7 @@ const menus = {
 
 <template>
     <div class="menu-flyout" :style="style" ref="flyout" @keydown.esc.prevent.stop="escape">
-        <MenuFlyoutPresenter class="menu" :class="{ open }" ref="presenter">
+        <MenuFlyoutPresenter :class="['menu', { open }]" ref="presenter">
             <slot></slot>
         </MenuFlyoutPresenter>
     </div>

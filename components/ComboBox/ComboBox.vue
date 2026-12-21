@@ -1,5 +1,5 @@
 <template>
-    <div class="combobox" :class="className" :style="style" :width="width" :height="height">
+    <div :class="['combobox', className]" :style="style" :width="width" :height="height">
         <select v-bind="$attrs" v-model="model">
             <slot></slot>
         </select>
@@ -9,7 +9,7 @@
 
 <script generic="T" lang="ts" setup>
 import "../../types";
-import { ClassValue, StyleValue } from "vue";
+import type { ClassValue, StyleValue } from "vue";
 import ChevronDown12Regular from "@fluentui/svg-icons/icons/chevron_down_12_regular.svg?component";
 
 defineOptions({ inheritAttrs: false });

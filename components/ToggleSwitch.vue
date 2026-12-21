@@ -1,5 +1,5 @@
 <template>
-    <div class="toggle-switch" :class="{ on: isOn, dragging: isNumber(dragPosition) }" role="switch" tabindex="0"
+    <div :class="['toggle-switch', { on: isOn, dragging: isNumber(dragPosition) }]" role="switch" tabindex="0"
         :aria-checked="isOn" @keydown="keydown">
         <div class="toggle-switch-clickregion" @click="click" @pointerdown="pointerdown" @pointermove="pointermove"
             @pointerup="pointerup" @pointercancel="pointercancel" @lostpointercapture="pointercancel">

@@ -52,6 +52,10 @@ $content-dialog-separator-thickness: 1px;
             min-height: 0;
         }
 
+        &:focus-visible {
+            outline: none;
+        }
+
         &::backdrop,
         &+.backdrop {
             opacity: 0;

@@ -8,7 +8,7 @@
             <span class="text-block">{{ text }}</span>
             <ChevronRight12Regular class="sub-item-chevron" aria-hidden="true" />
         </button>
-        <MenuFlyoutPresenter :id="subMenuId" class="sub-menu" :class="{ open }" ref="presenter"
+        <MenuFlyoutPresenter :id="subMenuId" :class="['sub-menu', { open }]" ref="presenter"
             v-check-solt="$slots.default" @focusin="cancelHide" @keydown.left.prevent.stop="closeSubmenu"
             @keydown.esc.prevent.stop="closeSubmenu">
             <slot></slot>

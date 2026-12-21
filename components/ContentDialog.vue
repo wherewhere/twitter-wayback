@@ -13,17 +13,17 @@
             </div>
             <div class="command-space">
                 <button v-if="PrimaryButtonText" type="button" @click="() => close('Primary')"
-                    :class="['primary-button', getButtonStyle('Primary', DefaultButton)]"
+                    :class="['primary-button', { accent: DefaultButton === 'Primary' }]"
                     :disabled="!IsPrimaryButtonEnabled">
                     {{ PrimaryButtonText }}
                 </button>
                 <button v-if="SecondaryButtonText" type="button" @click="() => close('Secondary')"
-                    :class="['secondary-button', getButtonStyle('Secondary', DefaultButton)]"
+                    :class="['secondary-button', { accent: DefaultButton === 'Secondary' }]"
                     :disabled="!IsSecondaryButtonEnabled">
                     {{ SecondaryButtonText }}
                 </button>
                 <button v-if="CloseButtonText" type="button" @click="() => close('None')"
-                    :class="['close-button', getButtonStyle('Close', DefaultButton)]">
+                    :class="['close-button', { accent: DefaultButton === 'Close' }]">
                     {{ CloseButtonText }}
                 </button>
             </div>
