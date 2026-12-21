@@ -1,6 +1,10 @@
 @use "../colors" as *;
 
+$scroll-bar-thumb-fill: $control-strong-fill-color-default;
+$scroll-bar-track-fill: rgba(252, 252, 252, 0);
+
 * {
     outline-color: $focus-stroke-color-outer;
     outline-width: 2px;
+    scrollbar-color: $scroll-bar-thumb-fill $scroll-bar-track-fill;
 }
