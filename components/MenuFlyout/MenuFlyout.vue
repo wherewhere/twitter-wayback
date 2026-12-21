@@ -20,7 +20,7 @@ const menus = {
 </script>
 
 <template>
-    <div class="menu-flyout" :style="style" ref="flyout" @keydown.esc.prevent.stop="onEscape">
+    <div class="menu-flyout" :style="style" ref="flyout" @keydown.esc.prevent.stop="escape">
         <MenuFlyoutPresenter class="menu" :class="{ open }" ref="presenter">
             <slot></slot>
         </MenuFlyoutPresenter>
@@ -72,7 +72,7 @@ function hide() {
     open.value = false;
 }
 
-function onEscape() {
+function escape() {
     hide();
     previousFocus?.focus();
 }

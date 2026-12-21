@@ -14,7 +14,7 @@
             </div>
         </header>
         <ContentDialog PrimaryButtonText="Save" CloseButtonText="Close" DefaultButton="Primary"
-            aria-labelledby="settings" ref="settings">
+            aria-labelledby="settings" ref="dialog">
             <template #title>
                 <h2 id="settings" class="unset">Settings</h2>
             </template>
@@ -252,7 +252,7 @@ import Calendar20Regular from "@fluentui/svg-icons/icons/calendar_ltr_20_regular
 import GroupList20Regular from "@fluentui/svg-icons/icons/group_list_20_regular.svg?component";
 import CheckmarkCircle20Regular from "@fluentui/svg-icons/icons/checkmark_circle_20_regular.svg?component";
 
-const settingsFlyout = useTemplateRef("settings");
+const settingsFlyout = useTemplateRef("dialog");
 async function openSettingsFlyout() {
     const result = await settingsFlyout.value!.showAsync();
     if (result === "Primary") {
@@ -446,7 +446,6 @@ const settings = {
         const nochecks = value.nocheck;
         check.value.live = !nochecks?.includes("live");
         check.value.saved = !nochecks?.includes("saved");
-        console.log(check.value);
     }
 };
 

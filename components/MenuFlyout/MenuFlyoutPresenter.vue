@@ -1,5 +1,5 @@
 <template>
-    <ListView class="menu-flyout-presenter" role="menu" ref="list" @keydown="onKeyDown">
+    <ListView class="menu-flyout-presenter" role="menu" ref="list" @keydown="keydown">
         <slot></slot>
     </ListView>
 </template>
@@ -10,37 +10,33 @@ import ListView from "../ListView/ListView.vue";
 
 const list = useTemplateRef("list");
 
-function getItems(menu: HTMLElement) {
-    return Array.prototype.filter.call(
-        menu.querySelectorAll<HTMLElement>("[role='menuitem']:not(:disabled):not([aria-disabled='true'])"),
-        (item: HTMLElement) => item.closest(".menu-flyout-presenter") === menu) as HTMLElement[];
+function getItems(menu: ParentNode) {
+    return (Array.prototype as HTMLElement[]).filter.call(
+        menu.querySelectorAll<HTMLElement>("[role='menuitem']:not([aria-disabled='true'])"),
+        (item: HTMLElement) => item.closest(".menu-flyout-presenter") === menu);
 }
 
 function focusFirst() {
-    const menu: HTMLElement = list.value!.$el;
-    const first: HTMLElement | undefined = Array.prototype.find.call(
-        menu.querySelectorAll<HTMLElement>("[role='menuitem']:not(:disabled):not([aria-disabled='true'])"),
-        (item: HTMLElement) => item.closest(".menu-flyout-presenter") === menu);
-    first?.focus();
+    const menu: ParentNode = list.value!.$el;
+    (Array.prototype as HTMLElement[]).find.call(
+        menu.querySelectorAll<HTMLElement>("[role='menuitem']:not([aria-disabled='true'])"),
+        (item: HTMLElement) => item.closest(".menu-flyout-presenter") === menu)?.focus();
 }
 
-function onKeyDown(event: KeyboardEvent) {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
-        return;
+function keydown(event: KeyboardEvent) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        const menu = event.currentTarget as ParentNode;
+        const items = getItems(menu);
+        if (items.length) {
+            const index = items.indexOf(document.activeElement as HTMLElement);
+            if (index >= 0) {
+                event.preventDefault();
+                event.stopPropagation();
+                const direction = event.key === "ArrowDown" ? 1 : -1;
+                items[(index + direction + items.length) % items.length].focus();
+            }
+        }
     }
-    const menu = event.currentTarget as HTMLElement;
-    const items = getItems(menu);
-    if (!items.length) {
-        return;
-    }
-    const index = items.indexOf(document.activeElement as HTMLElement);
-    if (index < 0) {
-        return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    const direction = event.key === "ArrowDown" ? 1 : -1;
-    items[(index + direction + items.length) % items.length].focus();
 }
 
 defineExpose({ focusFirst });

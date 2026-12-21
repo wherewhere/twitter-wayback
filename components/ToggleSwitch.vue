@@ -1,11 +1,10 @@
 <template>
     <div class="toggle-switch" :class="{ on: isOn, dragging: isNumber(dragPosition) }" role="switch" tabindex="0"
-        :aria-checked="isOn" @keydown="onKeyDown">
-        <div class="toggle-switch-clickregion" @click="onClick" @pointerdown="onPointerDown"
-            @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerCancel"
-            @lostpointercapture="onPointerCancel">
-            <div class="toggle-switch-track" ref="track">
-                <div class="toggle-switch-thumb" ref="thumb" :style="{ left: dragPosition }">
+        :aria-checked="isOn" @keydown="keydown">
+        <div class="toggle-switch-clickregion" @click="click" @pointerdown="pointerdown" @pointermove="pointermove"
+            @pointerup="pointerup" @pointercancel="pointercancel" @lostpointercapture="pointercancel">
+            <div class="toggle-switch-track">
+                <div class="toggle-switch-thumb" ref="thumb" :style="style">
                     <i class="toggle-switch-thumb-knob"></i>
                 </div>
             </div>
@@ -18,10 +17,10 @@
 </template>
 
 <script lang="ts" setup>
-import { shallowRef, useTemplateRef } from "vue";
+import { computed, shallowRef, useTemplateRef } from "vue";
 
 const isOn = defineModel<boolean>({ default: false });
-function onKeyDown(event: KeyboardEvent) {
+function keydown(event: KeyboardEvent) {
     switch (event.key) {
         case ' ':
             event.preventDefault();
@@ -41,7 +40,7 @@ function onKeyDown(event: KeyboardEvent) {
 }
 
 let suppressClick = false;
-function onClick(event: MouseEvent) {
+function click(event: MouseEvent) {
     if (suppressClick && event.detail) {
         suppressClick = false;
     }
@@ -50,20 +49,17 @@ function onClick(event: MouseEvent) {
     }
 }
 
-const track = useTemplateRef("track");
 const thumb = useTemplateRef("thumb");
 
 let pointerId: number | undefined;
 let startX = 0;
 let startPosition = 0;
-let maxPosition = 0;
-function onPointerDown(event: PointerEvent) {
+function pointerdown(event: PointerEvent) {
     if (!pointerId && event.isPrimary && !event.button) {
         suppressClick = false;
         pointerId = event.pointerId;
         startX = event.clientX;
-        startPosition = parseFloat(getComputedStyle(thumb.value!).left);
-        maxPosition = Math.max(0, track.value!.offsetWidth - thumb.value!.offsetWidth);
+        startPosition = new DOMMatrixReadOnly(getComputedStyle(thumb.value!).transform).m41;
         (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     }
 }
@@ -72,8 +68,16 @@ const dragPosition = shallowRef<number>();
 function isNumber(value?: number): value is number {
     return typeof value === "number";
 }
+const style = computed(() => {
+    if (isNumber(dragPosition.value)) {
+        return {
+            transform: `translateX(min(${dragPosition.value}px, calc(40px - 100%)))`
+        };
+    }
+});
 
-function onPointerMove(event: PointerEvent) {
+const maxPosition = 20;
+function pointermove(event: PointerEvent) {
     if (event.pointerId === pointerId) {
         const distance = event.clientX - startX;
         if (isNumber(dragPosition.value) || Math.abs(distance) > 3) {
@@ -82,11 +86,11 @@ function onPointerMove(event: PointerEvent) {
     }
 }
 
-function onPointerUp(event: PointerEvent) {
+function pointerup(event: PointerEvent) {
     if (event.pointerId === pointerId) {
-        onPointerMove(event);
+        pointermove(event);
         if (isNumber(dragPosition.value)) {
-            isOn.value = dragPosition.value >= maxPosition / 2;
+            isOn.value = dragPosition.value >= (40 - parseFloat(getComputedStyle(thumb.value!).width)) / 2;
             suppressClick = true;
         }
         pointerId = undefined;
@@ -94,7 +98,7 @@ function onPointerUp(event: PointerEvent) {
     }
 }
 
-function onPointerCancel(event: PointerEvent) {
+function pointercancel(event: PointerEvent) {
     if (event.pointerId === pointerId) {
         suppressClick = true;
         pointerId = undefined;
@@ -159,6 +163,8 @@ $reposition-delay: 33ms;
 $reposition-duration: 367ms;
 $reposition-key-spline: 0.1, 0.9, 0.2, 1;
 
+$control-faster-animation: colors.$control-faster-animation-duration cubic-bezier(colors.$control-fast-out-slow-in-key-spline);
+
 .toggle-switch {
     font-family: colors.$content-control-theme-font-family;
     font-size: colors.$content-control-font-size;
@@ -191,7 +197,9 @@ $reposition-key-spline: 0.1, 0.9, 0.2, 1;
                 left: 0;
                 width: 20px;
                 height: 20px;
-                transition: left $reposition-duration cubic-bezier($reposition-key-spline) $reposition-delay;
+                transition:
+                    transform $reposition-duration cubic-bezier($reposition-key-spline) $reposition-delay,
+                    width $control-faster-animation;
                 display: flex;
                 position: absolute;
                 justify-content: center;
@@ -204,8 +212,8 @@ $reposition-key-spline: 0.1, 0.9, 0.2, 1;
                     margin-left: -3px;
                     background: $toggle-switch-knob-fill-off;
                     transition:
-                        width colors.$control-faster-animation-duration cubic-bezier(colors.$control-fast-out-slow-in-key-spline),
-                        height colors.$control-faster-animation-duration cubic-bezier(colors.$control-fast-out-slow-in-key-spline),
+                        width $control-faster-animation,
+                        height $control-faster-animation,
                         background-color colors.$control-faster-animation-duration;
                 }
             }
@@ -256,7 +264,7 @@ $reposition-key-spline: 0.1, 0.9, 0.2, 1;
             border-color: $toggle-switch-stroke-on;
 
             .toggle-switch-thumb {
-                left: 20px;
+                transform: translateX(calc(40px - 100%));
 
                 .toggle-switch-thumb-knob {
                     background: $toggle-switch-knob-fill-on;
@@ -284,20 +292,15 @@ $reposition-key-spline: 0.1, 0.9, 0.2, 1;
                 background: $toggle-switch-fill-on-pressed;
                 border-color: $toggle-switch-stroke-on-pressed;
 
-                .toggle-switch-thumb {
-                    left: auto;
-                    right: -2px;
-
-                    .toggle-switch-thumb-knob {
-                        background: $toggle-switch-knob-fill-on-pressed;
-                    }
+                .toggle-switch-thumb .toggle-switch-thumb-knob {
+                    background: $toggle-switch-knob-fill-on-pressed;
                 }
             }
         }
     }
 
     &.dragging .toggle-switch-clickregion .toggle-switch-track .toggle-switch-thumb {
-        transition: none;
+        transition: width $control-faster-animation;
     }
 
     &.right-aligned-compact-toggle-switch {

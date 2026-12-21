@@ -1,8 +1,8 @@
 <template>
     <div class="menu-flyout-sub-item" ref="flyout" @pointerenter="pointerenter" @pointerleave="pointerleave"
-        @focusout="onFocusOut">
+        @focusout="focusout">
         <button class="root" role="menuitem" aria-haspopup="menu" :aria-expanded="open" ref="trigger" @click="click"
-            @keydown.right.prevent.stop="openSubmenu" @keydown.esc="onTriggerEscape">
+            @keydown.right.prevent.stop="openSubmenu" @keydown.esc="triggerEscape">
             <component v-if="icon" class="icon-root" :is="icon" />
             <span class="text-block">{{ text }}</span>
             <ChevronRight12Regular class="sub-item-chevron" />
@@ -46,7 +46,7 @@ function closeSubmenu() {
     trigger.value!.focus();
 }
 
-function onTriggerEscape(event: KeyboardEvent) {
+function triggerEscape(event: KeyboardEvent) {
     if (open.value) {
         event.preventDefault();
         event.stopPropagation();
@@ -55,7 +55,7 @@ function onTriggerEscape(event: KeyboardEvent) {
 }
 
 const flyout = useTemplateRef("flyout");
-function onFocusOut(event: FocusEvent) {
+function focusout(event: FocusEvent) {
     if (!(event.relatedTarget instanceof Node)
         || !flyout.value!.contains(event.relatedTarget)) {
         clearTimers();
@@ -63,27 +63,31 @@ function onFocusOut(event: FocusEvent) {
     }
 }
 
-function click(event: PointerEvent) {
+async function click(event: PointerEvent) {
     event.preventDefault();
     event.stopPropagation();
     open.value = !open.value;
+    await nextTick();
+    if (open.value) {
+        presenter.value!.focusFirst();
+    }
 }
 
-let showTimer: number | null = null;
-let hideTimer: number | null = null;
+let showTimer: number | undefined;
+let hideTimer: number | undefined;
 const defaultMenuShowDelay = 400;
 
 function cancelHide() {
-    if (hideTimer !== null) {
+    if (hideTimer) {
         clearTimeout(hideTimer);
-        hideTimer = null;
+        hideTimer = undefined;
     }
 }
 
 function clearTimers() {
-    if (showTimer !== null) {
+    if (showTimer) {
         clearTimeout(showTimer);
-        showTimer = null;
+        showTimer = undefined;
     }
     cancelHide();
 }
@@ -98,13 +102,13 @@ function pointerenter(event: PointerEvent) {
 
 function pointerleave(event: PointerEvent) {
     event.preventDefault();
-    if (showTimer !== null) {
+    if (showTimer) {
         clearTimeout(showTimer);
-        showTimer = null;
+        showTimer = undefined;
     }
     if (event.pointerType === "mouse" || event.pointerType === "pen") {
         hideTimer = window.setTimeout(() => {
-            if (!presenter.value?.$el.contains(document.activeElement)) {
+            if (!(presenter.value!.$el as Node).contains(document.activeElement)) {
                 open.value = false;
             }
         }, defaultMenuShowDelay);
