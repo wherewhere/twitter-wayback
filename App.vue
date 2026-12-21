@@ -3,7 +3,7 @@
         <header class="header">
             <form class="stack-horizontal" @submit.prevent="getPosts(username, tweet)">
                 <input id="username" name="username" v-model="input" type="text" placeholder="wherewhere7"
-                    autocomplete="on" aria-label="Twitter username" style="flex: 1;" />
+                    autocomplete="on" aria-label="Twitter username" aria-describedby="username-hint" style="flex: 1;" />
                 <button class="icon-button" title="Fetch" aria-label="Fetch archived posts" type="submit"
                     :disabled="!username || isLoading">
                     <ArrowRight16Regular aria-hidden="true" />
@@ -208,7 +208,8 @@
         <main style="container-type: inline-size;" :aria-busy="isLoading">
             <FadeTransition>
                 <ProgressRing v-if="isLoading" class="refresh-ring" />
-                <ListView v-else-if="posts.length" class="masonry" aria-label="Archived posts">
+                <ListView v-else-if="posts.length" class="masonry"
+                    :aria-label="`Archived ${count} posts for ${username}`">
                     <Post v-for="value in posts" :key="value.id.toString()" :post="value" :type="type" :check="check"
                         role="listitem" />
                 </ListView>
@@ -216,7 +217,7 @@
                     Error fetching posts:<br />
                     <span class="error">{{ error }}</span>
                 </output>
-                <label v-else for="username">
+                <label v-else id="username-hint">
                     Enter a Twitter username and click "Fetch" to load archived posts.
                 </label>
             </FadeTransition>
@@ -498,20 +499,23 @@ const isLoading = shallowRef(false);
 let source: readonly WaybackItem[] = [];
 const error = ref<unknown>();
 const posts = ref<WaybackItem[]>([]);
+const count = shallowRef(0);
 async function getPosts(username: string, tweet?: string) {
     if (isLoading.value) { return []; }
     try {
         isLoading.value = true;
+        count.value = 0;
         setSettings();
         error.value = undefined;
         if (tweet) {
             source = posts.value = [];
             const post = await getTwitterPost(username, tweet, getDateString(fromDate.value), getDateString(toDate.value));
             if (post) {
+                count.value = 1;
                 return posts.value = [post];
             }
             else {
-                error.value = `No post found for tweet ID ${tweet}`;
+                error.value = `No post found for tweet ID ${tweet} in ${username}`;
                 return [];
             }
         }
@@ -522,12 +526,17 @@ async function getPosts(username: string, tweet?: string) {
             for await (const post of getTwitterPosts(username, sort, getDateString(fromDate.value), getDateString(toDate.value))) {
                 temp.push(post);
             }
-            temp = temp.sort(sortOrder.value === "newest"
-                ? (a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0)
-                : (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-            const count = Math.max(3, Math.floor(window.innerHeight / 200) * Math.floor((window.innerWidth / 420)));
-            posts.value.push(...temp.slice(0, count));
-            source = temp.slice(count);
+            if (count.value = temp.length) {
+                temp = temp.sort(sortOrder.value === "newest"
+                    ? (a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0)
+                    : (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+                const count = Math.max(3, Math.floor(window.innerHeight / 200) * Math.floor((window.innerWidth / 420)));
+                posts.value.push(...temp.slice(0, count));
+                source = temp.slice(count);
+            }
+            else {
+                error.value = `No posts found for ${username}`;
+            }
             return temp;
         }
     }

@@ -1,5 +1,6 @@
 <template>
-    <div class="container" v-show="isShow" tabindex="0" ref="card" :aria-label="`Archived post ${post.original}`">
+    <div class="container" v-show="isShow" tabindex="0" ref="card" :aria-label="`Archived post ${post.original}`"
+        aria-haspopup="menu" aria-keyshortcuts="Shift+F10">
         <FadeTransition>
             <div v-if="showInfo || !element" style="padding: 12px 16px">
                 <div>
@@ -27,7 +28,7 @@
                     <ListViewItem class="post-list-item" v-for="post in getList()" :key="post.timestamp"
                         :selected="post.selected" @click="switchPost(post)" tag="button"
                         :aria-pressed="post.selected || false"
-                        :aria-label="`Select archived snapshot ${post.timestamp}`">
+                        :aria-label="`Select archived snapshot ${getTime(post.timestamp)}`">
                         <div>
                             <div>
                                 <Time v-if="post.timestamp.length === 14" :title="post.timestamp"
@@ -37,7 +38,7 @@
                             <div class="mime">{{ post.mimetype }}</div>
                         </div>
                         <a class="button icon-button" :href="post.wayback" target="_blank" rel="noopener noreferrer"
-                            :aria-label="`Open archived snapshot ${post.timestamp}`" @click.stop @keydown.stop>
+                            aria-label="Open this archived snapshot in Web Archive" @click.stop @keydown.stop>
                             <ExpandUpRight16Regular aria-hidden="true" />
                         </a>
                     </ListViewItem>

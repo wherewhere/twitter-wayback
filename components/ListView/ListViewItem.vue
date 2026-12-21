@@ -1,5 +1,5 @@
 <template>
-    <component :is="tag" :class="['content-border', { selected }]">
+    <component :is="tag" :class="['content-border', { selected }]" role="listitem">
         <slot></slot>
     </component>
 </template>
