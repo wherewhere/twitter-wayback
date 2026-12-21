@@ -4,7 +4,7 @@
             <div class="content-presenter">
                 <slot name="header"></slot>
             </div>
-            <div class="expand-collapse-chevron-border">
+            <div class="expand-collapse-chevron-border" aria-hidden="true">
                 <ChevronDown12Regular class="expand-collapse-chevron-down" />
                 <ChevronUp12Regular class="expand-collapse-chevron-up" />
             </div>

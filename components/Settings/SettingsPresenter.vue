@@ -54,6 +54,8 @@ $settings-card-vertical-header-content-spacing: 8px 0 0 0;
         display: flex;
         flex-direction: column;
         margin: 0 24px 0 0;
+        word-wrap: break-word;
+        word-break: break-word;
     }
 
     span.description {

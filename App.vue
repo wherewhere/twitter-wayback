@@ -3,7 +3,7 @@
         <header class="header">
             <div class="stack-horizontal">
                 <input id="username" name="username" v-model="input" type="text" placeholder="wherewhere7"
-                    @keyup.enter="() => getPosts(username, tweet)" style="flex: 1;" />
+                    aria-label="Twitter username" @keyup.enter="() => getPosts(username, tweet)" style="flex: 1;" />
                 <button class="icon-button" title="Fetch" @click="() => getPosts(username, tweet)"
                     :disabled="!username || isLoading">
                     <ArrowRight16Regular />
@@ -13,7 +13,8 @@
                 </button>
             </div>
         </header>
-        <ContentDialog ref="settings" PrimaryButtonText="Save" CloseButtonText="Close" DefaultButton="Primary">
+        <ContentDialog PrimaryButtonText="Save" CloseButtonText="Close" DefaultButton="Primary"
+            aria-labelledby="settings" ref="settings">
             <template #title>
                 <h2 id="settings" class="unset">Settings</h2>
             </template>
@@ -26,9 +27,12 @@
                         <h3 id="settings-username" class="unset">Username</h3>
                     </template>
                     <template #description>
-                        The Twitter username whose archived posts you want to view.
+                        <span id="settings-username-description">
+                            The Twitter username whose archived posts you want to view.
+                        </span>
                     </template>
-                    <input name="username" v-model="username" type="text" placeholder="wherewhere7" />
+                    <input name="username" v-model="username" type="text" placeholder="wherewhere7"
+                        aria-labelledby="settings-username" aria-describedby="settings-username-description" />
                 </SettingsCard>
                 <SettingsCard>
                     <template #icon>
@@ -38,9 +42,12 @@
                         <h3 id="settings-tweet" class="unset">Tweet ID</h3>
                     </template>
                     <template #description>
-                        The ID of the tweet you want to view archived posts for.
+                        <span id="settings-tweet-description">
+                            The ID of the tweet you want to view archived posts for.
+                        </span>
                     </template>
-                    <input name="tweet" v-model="tweet" type="text" placeholder="1939307051953664342" />
+                    <input name="tweet" v-model="tweet" type="text" placeholder="1939307051953664342"
+                        aria-labelledby="settings-tweet" aria-describedby="settings-tweet-description" />
                 </SettingsCard>
                 <SettingsCard>
                     <template #icon>
@@ -50,9 +57,10 @@
                         <h3 id="settings-sort" class="unset">Sort</h3>
                     </template>
                     <template #description>
-                        Choose the order in which posts are displayed.
+                        <span id="settings-sort-description">Choose the order in which posts are displayed.</span>
                     </template>
-                    <ComboBox name="sortOrder" v-model="sortOrder">
+                    <ComboBox name="sortOrder" v-model="sortOrder" aria-labelledby="settings-sort"
+                        aria-describedby="settings-sort-description">
                         <ComboBoxItem value="oldest">Oldest to Newest</ComboBoxItem>
                         <ComboBoxItem value="newest">Newest to Oldest</ComboBoxItem>
                     </ComboBox>
@@ -72,18 +80,20 @@
                             <h4 id="settings-date-from" class="unset">From</h4>
                         </template>
                         <template #description>
-                            Filter posts starting from a specific date.
+                            <span id="settings-date-from-description">Filter posts starting from a specific date.</span>
                         </template>
-                        <input name="fromDate" type="date" v-model="fromDate" />
+                        <input name="fromDate" type="date" v-model="fromDate" aria-labelledby="settings-date-from"
+                            aria-describedby="settings-date-from-description" />
                     </SettingsCard>
                     <SettingsCard class="default-settings-expander-item">
                         <template #header>
                             <h4 id="settings-date-to" class="unset">To</h4>
                         </template>
                         <template #description>
-                            Filter posts up to a specific date.
+                            <span id="settings-date-to-description">Filter posts up to a specific date.</span>
                         </template>
-                        <input name="toDate" type="date" v-model="toDate" />
+                        <input name="toDate" type="date" v-model="toDate" aria-labelledby="settings-date-to"
+                            aria-describedby="settings-date-to-description" />
                     </SettingsCard>
                 </SettingsExpander>
                 <SettingsExpander>
@@ -104,9 +114,10 @@
                             <h4 id="settings-type-replies" class="unset">Replies</h4>
                         </template>
                         <template #description>
-                            Filter by reply status.
+                            <span id="settings-type-replies-description">Filter by reply status.</span>
                         </template>
-                        <ComboBox name="replies" v-model="type.replies">
+                        <ComboBox name="replies" v-model="type.replies" aria-labelledby="settings-type-replies"
+                            aria-describedby="settings-type-replies-description">
                             <ComboBoxItem :value="undefined">Default</ComboBoxItem>
                             <ComboBoxItem :value="true">Include</ComboBoxItem>
                             <ComboBoxItem :value="false">Exclude</ComboBoxItem>
@@ -117,9 +128,10 @@
                             <h4 id="settings-type-retweets" class="unset">Retweets</h4>
                         </template>
                         <template #description>
-                            Filter by retweet status.
+                            <span id="settings-type-retweets-description">Filter by retweet status.</span>
                         </template>
-                        <ComboBox name="retweets" v-model="type.retweets">
+                        <ComboBox name="retweets" v-model="type.retweets" aria-labelledby="settings-type-retweets"
+                            aria-describedby="settings-type-retweets-description">
                             <ComboBoxItem :value="undefined">Default</ComboBoxItem>
                             <ComboBoxItem :value="true">Include</ComboBoxItem>
                             <ComboBoxItem :value="false">Exclude</ComboBoxItem>
@@ -130,9 +142,10 @@
                             <h4 id="settings-type-quotes" class="unset">Quotes</h4>
                         </template>
                         <template #description>
-                            Filter by quoted status.
+                            <span id="settings-type-quotes-description">Filter by quoted status.</span>
                         </template>
-                        <ComboBox name="quotes" v-model="type.quotes">
+                        <ComboBox name="quotes" v-model="type.quotes" aria-labelledby="settings-type-quotes"
+                            aria-describedby="settings-type-quotes-description">
                             <ComboBoxItem :value="undefined">Default</ComboBoxItem>
                             <ComboBoxItem :value="true">Include</ComboBoxItem>
                             <ComboBoxItem :value="false">Exclude</ComboBoxItem>
@@ -143,9 +156,10 @@
                             <h4 id="settings-type-media" class="unset">Media</h4>
                         </template>
                         <template #description>
-                            Filter by media status.
+                            <span id="settings-type-media-description">Filter by media status.</span>
                         </template>
-                        <ComboBox name="media" v-model="type.media">
+                        <ComboBox name="media" v-model="type.media" aria-labelledby="settings-type-media"
+                            aria-describedby="settings-type-media-description">
                             <ComboBoxItem :value="undefined">Default</ComboBoxItem>
                             <ComboBoxItem :value="true">Include</ComboBoxItem>
                             <ComboBoxItem :value="false">Exclude</ComboBoxItem>
@@ -162,30 +176,35 @@
                     <template #description>
                         Check the availability and archival status of the media.
                     </template>
-                    <SettingsCard class="default-settings-expander-item settings-nowarp clickable"
-                        @click="() => check.live = !check.live">
+                    <SettingsCard class="default-settings-expander-item settings-nowarp">
                         <template #header>
-                            <h4 id="settings-check-saved" class="unset">Live</h4>
+                            <h4 id="settings-check-live" class="unset">Live</h4>
                         </template>
                         <template #description>
-                            Check if the media is available on the web.
+                            <span id="settings-check-live-description">
+                                Check if the media is available on the web.
+                            </span>
                         </template>
-                        <input class="settings-checkbox" type="checkbox" name="live" v-model="check.live" />
+                        <ToggleSwitch class="right-aligned-compact-toggle-switch" v-model="check.live"
+                            aria-labelledby="settings-check-live" aria-describedby="settings-check-live-description" />
                     </SettingsCard>
-                    <SettingsCard class="default-settings-expander-item settings-nowarp clickable"
-                        @click="() => check.saved = !check.saved">
+                    <SettingsCard class="default-settings-expander-item settings-nowarp">
                         <template #header>
                             <h4 id="settings-check-saved" class="unset">Saved</h4>
                         </template>
                         <template #description>
-                            Check if the media is saved by the Wayback Machine.
+                            <span id="settings-check-saved-description">
+                                Check if the media is saved by the Wayback Machine.
+                            </span>
                         </template>
-                        <input class="settings-checkbox" type="checkbox" name="saved" v-model="check.saved" />
+                        <ToggleSwitch class="right-aligned-compact-toggle-switch" v-model="check.saved"
+                            aria-labelledby="settings-check-saved"
+                            aria-describedby="settings-check-saved-description" />
                     </SettingsCard>
                 </SettingsExpander>
             </div>
         </ContentDialog>
-        <main style="container-type: inline-size;">
+        <main style="container-type: inline-size;" :aria-busy="isLoading">
             <FadeTransition>
                 <ProgressRing v-if="isLoading" class="refresh-ring" />
                 <ListView v-else-if="posts.length" class="masonry">
@@ -218,6 +237,7 @@ import SettingsCard from "./components/Settings/SettingsCard.vue";
 import SettingsExpander from "./components/Settings/SettingsExpander.vue";
 import ComboBox from "./components/ComboBox/ComboBox.vue";
 import ComboBoxItem from "./components/ComboBox/ComboBoxItem.vue";
+import ToggleSwitch from "./components/ToggleSwitch.vue";
 import Post from "./components/Post.vue";
 import BackToTop from "./components/BackToTop.vue";
 import ProgressRing from "./components/ProgressRing.vue";
@@ -625,10 +645,8 @@ section {
     }
 }
 
-.settings-card .settings-checkbox {
-    width: 12px;
-    height: 12px;
-    margin: 10px 0 10px 14px;
+.settings-card .toggle-switch {
+    margin-left: 12px;
 }
 
 .masonry {

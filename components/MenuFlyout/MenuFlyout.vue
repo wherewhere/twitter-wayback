@@ -20,7 +20,7 @@ const menus = {
 </script>
 
 <template>
-    <div class="menu-flyout" :style="style" ref="flyout">
+    <div class="menu-flyout" :style="style" ref="flyout" @keydown.esc.prevent.stop="onEscape">
         <MenuFlyoutPresenter class="menu" :class="{ open }" ref="presenter">
             <slot></slot>
         </MenuFlyoutPresenter>
@@ -28,7 +28,7 @@ const menus = {
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted, shallowRef, useTemplateRef, watch, type StyleValue } from "vue";
+import { nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, watch, type StyleValue } from "vue";
 import { anchorPositioningAsync, isAnchorNameSupported } from "../../helpers/polyfills.ts";
 import MenuFlyoutPresenter from "./MenuFlyoutPresenter.vue";
 
@@ -44,9 +44,15 @@ watch(
 
 const open = shallowRef(false);
 const style = shallowRef<StyleValue>({});
+const presenter = useTemplateRef("presenter");
+const flyout = useTemplateRef("flyout");
+let previousFocus: HTMLOrSVGElement | null;
 async function contextmenu(event: MouseEvent) {
     if (checker(event.target)) {
         event.preventDefault();
+        if (!flyout.value!.contains(document.activeElement)) {
+            previousFocus = document.activeElement as HTMLOrSVGElement | null;
+        }
         menus.hideAll();
         style.value = {
             display: "block",
@@ -54,12 +60,21 @@ async function contextmenu(event: MouseEvent) {
             top: event.clientY
         };
         open.value = true;
+        await nextTick();
+        if (open.value) {
+            presenter.value!.focusFirst();
+        }
     }
 }
 
 function hide() {
     style.value = {};
     open.value = false;
+}
+
+function onEscape() {
+    hide();
+    previousFocus?.focus();
 }
 
 onMounted(() => {
@@ -74,8 +89,6 @@ onUnmounted(() => {
 });
 
 if (!isAnchorNameSupported) {
-    const flyout = useTemplateRef("flyout");
-    const presenter = useTemplateRef("presenter");
     onMounted(() => anchorPositioningAsync({
         elements: [flyout.value!, presenter.value!.$el]
     }));

@@ -1,7 +1,8 @@
 <template>
     <div class="back-to-top-host">
-        <button :class="['back-to-top', 'accent', { 'back-to-top-on': isShow }]" title="Back to Top" @click="backToTop">
-            <ArrowUp16Regular />
+        <button :class="['back-to-top', 'accent', { 'back-to-top-on': isShow }]" title="Back to Top"
+            aria-label="Back to Top" :tabindex="isShow ? 0 : -1" @click="backToTop">
+            <ArrowUp16Regular aria-hidden="true" />
             <span>&nbsp;{{ Math.round(scrollPercent) }}%</span>
         </button>
     </div>

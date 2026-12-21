@@ -1,5 +1,5 @@
 <template>
-    <div class="container" v-show="isShow" ref="card">
+    <div class="container" v-show="isShow" tabindex="0" ref="card">
         <FadeTransition>
             <div v-if="showInfo || !element" style="padding: 12px 16px">
                 <div>
@@ -7,12 +7,14 @@
                         {{ post.original }}
                     </a>
                 </div>
-                <div v-if="status" class="status">
+                <div v-if="status" class="status" role="status">
                     Status:
                     <FadeTransition>
-                        <ProgressRing v-if="status === 'loading'" class="refresh-ring" />
-                        <DismissCircle12Filled v-else-if="status === 'error'" class="error-icon" />
-                        <CheckmarkCircle12Filled v-else-if="status === 'success'" class="success-icon" />
+                        <ProgressRing v-if="status === 'loading'" class="refresh-ring" aria-label="Loading post" />
+                        <DismissCircle12Filled v-else-if="status === 'error'" class="error-icon" aria-label="Error"
+                            role="img" />
+                        <CheckmarkCircle12Filled v-else-if="status === 'success'" class="success-icon"
+                            aria-label="Success" role="img" />
                     </FadeTransition>
                 </div>
                 <div>
@@ -23,7 +25,7 @@
                 <div>Waybacks: {{ post.groupcount }}</div>
                 <ListView class="post-list">
                     <ListViewItem class="post-list-item" v-for="post in getList()" :key="post.timestamp"
-                        :selected="post.selected" @click="switchPost(post)">
+                        :selected="post.selected" @click="switchPost(post)" tag="button">
                         <div>
                             <div>
                                 <Time v-if="post.timestamp.length === 14" :title="post.timestamp"
@@ -32,7 +34,8 @@
                             </div>
                             <div class="mime">{{ post.mimetype }}</div>
                         </div>
-                        <a class="button icon-button" :href="post.wayback" target="_blank" rel="noopener noreferrer">
+                        <a class="button icon-button" :href="post.wayback" target="_blank" rel="noopener noreferrer"
+                            :aria-label="`Open archived snapshot ${post.timestamp}`">
                             <ExpandUpRight16Regular />
                         </a>
                     </ListViewItem>
@@ -53,7 +56,8 @@
                 <MenuFlyoutItem v-for="user in usersList" :icon="Person16Regular" :text="user.username" tag="a"
                     :title="user.avatar.url" :href="user.avatar.save" target="_blank" rel="noopener noreferrer"
                     :disabled="check.live && !user.avatar.live">
-                    <span v-if="check.saved">
+                    <span v-if="check.saved && user.avatar.saved !== undefined" class="status-icon" role="img"
+                        :aria-label="user.avatar.saved ? 'Saved' : 'Not saved'">
                         <CheckmarkCircle12Filled v-if="user.avatar.saved" class="success-icon" />
                         <DismissCircle12Filled v-else-if="user.avatar.saved === false" class="error-icon" />
                     </span>
@@ -62,7 +66,8 @@
                 <MenuFlyoutItem v-for="media in mediaList" :icon="getMediaIcon(media.type)" :text="media.title" tag="a"
                     :title="media.url.url" :href="media.url.save" target="_blank" rel="noopener noreferrer"
                     :disabled="check.live && !media.url.live">
-                    <span v-if="check.saved">
+                    <span v-if="check.saved && media.url.saved !== undefined" role="img"
+                        :aria-label="media.url.saved ? 'Saved' : 'Not saved'">
                         <CheckmarkCircle12Filled v-if="media.url.saved" class="success-icon" />
                         <DismissCircle12Filled v-else-if="media.url.saved === false" class="error-icon" />
                     </span>
@@ -555,7 +560,7 @@ $menu-flyout-item-foreground-disabled: colors.$text-fill-color-disabled;
     display: flex;
     border: 1px solid colors.$card-stroke-color-default;
     border-radius: 12px;
-    background-color: colors.$card-background-fill-color-default;
+    background: colors.$card-background-fill-color-default;
     flex-direction: column;
     justify-content: center;
     align-items: stretch;
@@ -585,7 +590,7 @@ $menu-flyout-item-foreground-disabled: colors.$text-fill-color-disabled;
         fill: colors.$system-fill-color-success;
     }
 
-    .menu-flyout-item .success-icon {
+    .menu-flyout-item .status-icon {
         margin-left: 12px;
     }
 

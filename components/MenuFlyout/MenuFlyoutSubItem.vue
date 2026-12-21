@@ -1,11 +1,14 @@
 <template>
-    <div class="menu-flyout-sub-item" ref="flyout" @pointerenter="pointerenter" @pointerleave="pointerleave">
-        <div class="root" @click="click">
+    <div class="menu-flyout-sub-item" ref="flyout" @pointerenter="pointerenter" @pointerleave="pointerleave"
+        @focusout="onFocusOut">
+        <button class="root" role="menuitem" aria-haspopup="menu" :aria-expanded="open" ref="trigger" @click="click"
+            @keydown.right.prevent.stop="openSubmenu" @keydown.esc="onTriggerEscape">
             <component v-if="icon" class="icon-root" :is="icon" />
             <span class="text-block">{{ text }}</span>
             <ChevronRight12Regular class="sub-item-chevron" />
-        </div>
-        <MenuFlyoutPresenter class="sub-menu" :class="{ open }" ref="presenter" v-check-solt="$slots.default">
+        </button>
+        <MenuFlyoutPresenter class="sub-menu" :class="{ open }" ref="presenter" v-check-solt="$slots.default"
+            @focusin="cancelHide" @keydown.left.prevent.stop="closeSubmenu" @keydown.esc.prevent.stop="closeSubmenu">
             <slot></slot>
         </MenuFlyoutPresenter>
     </div>
@@ -13,7 +16,7 @@
 
 <script lang="ts" setup>
 import "../../types.ts";
-import { onMounted, onUnmounted, shallowRef, useTemplateRef, type Component } from "vue";
+import { nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, type Component } from "vue";
 import { anchorPositioningAsync, isAnchorNameSupported } from "../../helpers/polyfills.ts";
 import vCheckSolt from "../../directives/checkSolt.ts";
 import ChevronRight12Regular from "@fluentui/svg-icons/icons/chevron_right_12_regular.svg?component";
@@ -25,6 +28,41 @@ defineProps<{
 }>();
 
 const open = shallowRef(false);
+
+const presenter = useTemplateRef("presenter");
+async function openSubmenu() {
+    clearTimers();
+    open.value = true;
+    await nextTick();
+    if (open.value) {
+        presenter.value!.focusFirst();
+    }
+}
+
+const trigger = useTemplateRef("trigger");
+function closeSubmenu() {
+    clearTimers();
+    open.value = false;
+    trigger.value!.focus();
+}
+
+function onTriggerEscape(event: KeyboardEvent) {
+    if (open.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeSubmenu();
+    }
+}
+
+const flyout = useTemplateRef("flyout");
+function onFocusOut(event: FocusEvent) {
+    if (!(event.relatedTarget instanceof Node)
+        || !flyout.value!.contains(event.relatedTarget)) {
+        clearTimers();
+        open.value = false;
+    }
+}
+
 function click(event: PointerEvent) {
     event.preventDefault();
     event.stopPropagation();
@@ -35,12 +73,24 @@ let showTimer: number | null = null;
 let hideTimer: number | null = null;
 const defaultMenuShowDelay = 400;
 
-function pointerenter(event: PointerEvent) {
-    event.preventDefault();
+function cancelHide() {
     if (hideTimer !== null) {
         clearTimeout(hideTimer);
         hideTimer = null;
     }
+}
+
+function clearTimers() {
+    if (showTimer !== null) {
+        clearTimeout(showTimer);
+        showTimer = null;
+    }
+    cancelHide();
+}
+
+function pointerenter(event: PointerEvent) {
+    event.preventDefault();
+    cancelHide();
     if (event.pointerType === "mouse" || event.pointerType === "pen") {
         showTimer = window.setTimeout(() => open.value = true, defaultMenuShowDelay);
     }
@@ -53,20 +103,26 @@ function pointerleave(event: PointerEvent) {
         showTimer = null;
     }
     if (event.pointerType === "mouse" || event.pointerType === "pen") {
-        hideTimer = window.setTimeout(() => open.value = false, defaultMenuShowDelay);
+        hideTimer = window.setTimeout(() => {
+            if (!presenter.value?.$el.contains(document.activeElement)) {
+                open.value = false;
+            }
+        }, defaultMenuShowDelay);
     }
 }
 
 function hide() {
+    clearTimers();
     open.value = false;
 }
 
 onMounted(() => document.addEventListener("click", hide));
-onUnmounted(() => document.removeEventListener("click", hide));
+onUnmounted(() => {
+    document.removeEventListener("click", hide);
+    clearTimers();
+});
 
 if (!isAnchorNameSupported) {
-    const flyout = useTemplateRef("flyout");
-    const presenter = useTemplateRef("presenter");
     onMounted(() => anchorPositioningAsync({
         elements: [flyout.value!, presenter.value!.$el]
     }));
@@ -105,13 +161,15 @@ $default-menu-show-delay: 400ms;
     .root {
         display: flex;
         align-items: center;
-        background-color: $menu-flyout-sub-item-background;
+        background: $menu-flyout-sub-item-background;
         color: $menu-flyout-sub-item-foreground;
+        border: none;
         fill: currentColor;
         font-size: colors.$content-control-font-size;
         border-radius: colors.$control-corner-radius;
         padding: $menu-flyout-item-theme-padding;
         margin: $menu-flyout-item-margin;
+        text-align: start;
         white-space: nowrap;
         cursor: pointer;
         transition: background-color colors.$control-faster-animation-duration ease-in-out;
@@ -119,18 +177,18 @@ $default-menu-show-delay: 400ms;
 
         &:not(:disabled) {
             &:hover {
-                background-color: $menu-flyout-sub-item-background-pointer-over;
+                background: $menu-flyout-sub-item-background-pointer-over;
                 color: $menu-flyout-sub-item-foreground-pointer-over;
             }
 
             &:active {
-                background-color: $menu-flyout-sub-item-background-pressed;
+                background: $menu-flyout-sub-item-background-pressed;
                 color: $menu-flyout-sub-item-foreground-pressed;
             }
         }
 
         &:disabled {
-            background-color: $menu-flyout-sub-item-background-disabled;
+            background: $menu-flyout-sub-item-background-disabled;
             color: $menu-flyout-sub-item-foreground-disabled;
         }
 

@@ -1,12 +1,13 @@
 <template>
-    <div :class="['content-border', { selected: selected }]">
+    <component :is="tag" :class="['content-border', { selected: selected }]">
         <slot></slot>
-    </div>
+    </component>
 </template>
 
 <script lang="ts" setup>
-defineProps<{
+const { tag = "div" } =defineProps<{
     selected?: boolean;
+    tag?: string;
 }>();
 </script>
 
@@ -45,9 +46,11 @@ $list-view-item-selection-indicator-disabled-brush: colors.$accent-fill-color-di
     line-height: colors.$content-control-line-height;
     background: $list-view-item-background;
     color: $list-view-item-foreground;
+    border: none;
     fill: currentColor;
     padding: 0 12px;
     position: relative;
+    text-align: start;
     min-width: $list-view-item-min-width;
     min-height: $list-view-item-min-height;
     border-radius: colors.$control-corner-radius;
@@ -71,12 +74,12 @@ $list-view-item-selection-indicator-disabled-brush: colors.$accent-fill-color-di
 
     &:hover {
         color: $list-view-item-foreground-pointer-over;
-        background-color: $list-view-item-background-pointer-over;
+        background: $list-view-item-background-pointer-over;
     }
 
     &:active {
         color: $list-view-item-foreground-pressed;
-        background-color: $list-view-item-background-pressed;
+        background: $list-view-item-background-pressed;
 
         &::before {
             transform: scaleY(0.625);
@@ -85,7 +88,7 @@ $list-view-item-selection-indicator-disabled-brush: colors.$accent-fill-color-di
 
     &.selected {
         color: $list-view-item-foreground-selected;
-        background-color: $list-view-item-background-selected;
+        background: $list-view-item-background-selected;
 
         &::before {
             opacity: 1;
@@ -93,12 +96,12 @@ $list-view-item-selection-indicator-disabled-brush: colors.$accent-fill-color-di
 
         &:hover {
             color: $list-view-item-foreground-selected-pointer-over;
-            background-color: $list-view-item-background-selected-pointer-over;
+            background: $list-view-item-background-selected-pointer-over;
         }
 
         &:active {
             color: $list-view-item-foreground-selected-pressed;
-            background-color: $list-view-item-background-selected-pressed;
+            background: $list-view-item-background-selected-pressed;
         }
     }
 

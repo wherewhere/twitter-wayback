@@ -1,0 +1,6 @@
+@use "../colors" as *;
+
+* {
+    outline-color: $focus-stroke-color-outer;
+    outline-width: 2px;
+}

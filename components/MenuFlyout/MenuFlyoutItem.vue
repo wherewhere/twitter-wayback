@@ -1,5 +1,6 @@
 <template>
-    <component :is="tag" class="menu-flyout-item" :disabled="disabled" :aria-disabled="disabled">
+    <component :is="tag" class="menu-flyout-item" tabindex="0" role="menuitem" :disabled="disabled"
+        :aria-disabled="disabled">
         <component v-if="icon" class="icon-root" :is="icon" />
         <span class="text-block">{{ text }}</span>
         <slot></slot>
@@ -9,7 +10,7 @@
 <script lang="ts" setup>
 import type { Component } from "vue";
 
-const { tag = "div" } = defineProps<{
+const { tag = "button" } = defineProps<{
     icon?: Component,
     text?: string,
     tag?: keyof HTMLElementTagNameMap | Component,
@@ -43,31 +44,33 @@ a.menu-flyout-item:focus {
 .menu-flyout-item {
     display: flex;
     align-items: center;
-    background-color: $menu-flyout-item-background;
+    background: $menu-flyout-item-background;
     color: $menu-flyout-item-foreground;
+    border: none;
     fill: currentColor;
     font-size: colors.$content-control-font-size;
     border-radius: colors.$control-corner-radius;
     padding: $menu-flyout-item-theme-padding;
     margin: $menu-flyout-item-margin;
+    text-align: start;
     white-space: nowrap;
     cursor: pointer;
     transition: background-color colors.$control-faster-animation-duration ease-in-out;
 
     &:not(:disabled) {
         &:hover {
-            background-color: $menu-flyout-item-background-pointer-over;
+            background: $menu-flyout-item-background-pointer-over;
             color: $menu-flyout-item-foreground-pointer-over;
         }
 
         &:active {
-            background-color: $menu-flyout-item-background-pressed;
+            background: $menu-flyout-item-background-pressed;
             color: $menu-flyout-item-foreground-pressed;
         }
     }
 
     &:disabled {
-        background-color: $menu-flyout-item-background-disabled;
+        background: $menu-flyout-item-background-disabled;
         color: $menu-flyout-item-foreground-disabled;
     }
 
