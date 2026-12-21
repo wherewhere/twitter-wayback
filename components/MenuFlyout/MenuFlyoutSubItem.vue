@@ -1,14 +1,16 @@
 <template>
-    <div class="menu-flyout-sub-item" ref="flyout" @pointerenter="pointerenter" @pointerleave="pointerleave"
-        @focusout="focusout">
-        <button class="root" role="menuitem" aria-haspopup="menu" :aria-expanded="open" ref="trigger" @click="click"
+    <div class="menu-flyout-sub-item" ref="flyout" @pointerenter.prevent="pointerenter"
+        @pointerleave.prevent="pointerleave" @focusout="focusout">
+        <button class="root" role="menuitem" type="button" aria-haspopup="menu" :aria-expanded="open"
+            :aria-controls="subMenuId" ref="trigger" @click.prevent.stop="click"
             @keydown.right.prevent.stop="openSubmenu" @keydown.esc="triggerEscape">
-            <component v-if="icon" class="icon-root" :is="icon" />
+            <component v-if="icon" class="icon-root" :is="icon" aria-hidden="true" />
             <span class="text-block">{{ text }}</span>
-            <ChevronRight12Regular class="sub-item-chevron" />
+            <ChevronRight12Regular class="sub-item-chevron" aria-hidden="true" />
         </button>
-        <MenuFlyoutPresenter class="sub-menu" :class="{ open }" ref="presenter" v-check-solt="$slots.default"
-            @focusin="cancelHide" @keydown.left.prevent.stop="closeSubmenu" @keydown.esc.prevent.stop="closeSubmenu">
+        <MenuFlyoutPresenter :id="subMenuId" class="sub-menu" :class="{ open }" ref="presenter"
+            v-check-solt="$slots.default" @focusin="cancelHide" @keydown.left.prevent.stop="closeSubmenu"
+            @keydown.esc.prevent.stop="closeSubmenu">
             <slot></slot>
         </MenuFlyoutPresenter>
     </div>
@@ -16,7 +18,7 @@
 
 <script lang="ts" setup>
 import "../../types.ts";
-import { nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, type Component } from "vue";
+import { nextTick, onMounted, onUnmounted, shallowRef, useId, useTemplateRef, type Component } from "vue";
 import { anchorPositioningAsync, isAnchorNameSupported } from "../../helpers/polyfills.ts";
 import vCheckSolt from "../../directives/checkSolt.ts";
 import ChevronRight12Regular from "@fluentui/svg-icons/icons/chevron_right_12_regular.svg?component";
@@ -28,6 +30,7 @@ defineProps<{
 }>();
 
 const open = shallowRef(false);
+const subMenuId = `${useId()}-submenu`;
 
 const presenter = useTemplateRef("presenter");
 async function openSubmenu() {
@@ -64,8 +67,6 @@ function focusout(event: FocusEvent) {
 }
 
 async function click(event: PointerEvent) {
-    event.preventDefault();
-    event.stopPropagation();
     open.value = !open.value;
     await nextTick();
     if (open.value) {
@@ -93,7 +94,6 @@ function clearTimers() {
 }
 
 function pointerenter(event: PointerEvent) {
-    event.preventDefault();
     cancelHide();
     if (event.pointerType === "mouse" || event.pointerType === "pen") {
         showTimer = window.setTimeout(() => open.value = true, defaultMenuShowDelay);
@@ -101,7 +101,6 @@ function pointerenter(event: PointerEvent) {
 }
 
 function pointerleave(event: PointerEvent) {
-    event.preventDefault();
     if (showTimer) {
         clearTimeout(showTimer);
         showTimer = undefined;
@@ -183,17 +182,20 @@ $default-menu-show-delay: 400ms;
             &:hover {
                 background: $menu-flyout-sub-item-background-pointer-over;
                 color: $menu-flyout-sub-item-foreground-pointer-over;
+                border: none;
             }
 
             &:active {
                 background: $menu-flyout-sub-item-background-pressed;
                 color: $menu-flyout-sub-item-foreground-pressed;
+                border: none;
             }
         }
 
         &:disabled {
             background: $menu-flyout-sub-item-background-disabled;
             color: $menu-flyout-sub-item-foreground-disabled;
+            border: none;
         }
 
         .icon-root {

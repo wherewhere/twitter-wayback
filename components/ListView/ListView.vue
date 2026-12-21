@@ -1,5 +1,5 @@
 <template>
-    <TransitionGroup class="list-view" name="list-view" tag="div">
+    <TransitionGroup class="list-view" name="list-view" role="list" tag="div">
         <slot></slot>
     </TransitionGroup>
 </template>
@@ -9,6 +9,7 @@
 
 :deep(.list-view) {
     >.list-view {
+
         &-enter-active,
         &-leave-active {
             transition: opacity colors.$control-fast-animation-duration linear;

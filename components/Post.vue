@@ -1,5 +1,5 @@
 <template>
-    <div class="container" v-show="isShow" tabindex="0" ref="card">
+    <div class="container" v-show="isShow" tabindex="0" ref="card" :aria-label="`Archived post ${post.original}`">
         <FadeTransition>
             <div v-if="showInfo || !element" style="padding: 12px 16px">
                 <div>
@@ -18,14 +18,16 @@
                     </FadeTransition>
                 </div>
                 <div>
-                    <output v-if="error" class="error">
+                    <output v-if="error" class="error" role="alert">
                         {{ error }}
                     </output>
                 </div>
                 <div>Waybacks: {{ post.groupcount }}</div>
-                <ListView class="post-list">
+                <ListView class="post-list" role="list" aria-label="Archived snapshots">
                     <ListViewItem class="post-list-item" v-for="post in getList()" :key="post.timestamp"
-                        :selected="post.selected" @click="switchPost(post)" tag="button">
+                        :selected="post.selected" @click="switchPost(post)" tag="button"
+                        :aria-pressed="post.selected || false"
+                        :aria-label="`Select archived snapshot ${post.timestamp}`">
                         <div>
                             <div>
                                 <Time v-if="post.timestamp.length === 14" :title="post.timestamp"
@@ -35,8 +37,8 @@
                             <div class="mime">{{ post.mimetype }}</div>
                         </div>
                         <a class="button icon-button" :href="post.wayback" target="_blank" rel="noopener noreferrer"
-                            :aria-label="`Open archived snapshot ${post.timestamp}`">
-                            <ExpandUpRight16Regular />
+                            :aria-label="`Open archived snapshot ${post.timestamp}`" @click.stop @keydown.stop>
+                            <ExpandUpRight16Regular aria-hidden="true" />
                         </a>
                     </ListViewItem>
                 </ListView>
@@ -616,6 +618,9 @@ $menu-flyout-item-foreground-disabled: colors.$text-fill-color-disabled;
             }
 
             .icon-button {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
                 padding: 7px;
             }
         }

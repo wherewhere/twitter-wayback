@@ -24,16 +24,30 @@ function focusFirst() {
 }
 
 function keydown(event: KeyboardEvent) {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") {
         const menu = event.currentTarget as ParentNode;
         const items = getItems(menu);
         if (items.length) {
-            const index = items.indexOf(document.activeElement as HTMLElement);
-            if (index >= 0) {
+            function stopEvent(event: KeyboardEvent) {
                 event.preventDefault();
                 event.stopPropagation();
-                const direction = event.key === "ArrowDown" ? 1 : -1;
-                items[(index + direction + items.length) % items.length].focus();
+            }
+            switch (event.key) {
+                case "Home":
+                    stopEvent(event);
+                    items[0].focus();
+                    break;
+                case "End":
+                    stopEvent(event);
+                    items[items.length - 1].focus();
+                    break;
+                default:
+                    const index = items.indexOf(document.activeElement as HTMLElement);
+                    if (index >= 0) {
+                        stopEvent(event);
+                        const direction = event.key === "ArrowDown" ? 1 : -1;
+                        items[(index + direction + items.length) % items.length].focus();
+                    }
             }
         }
     }

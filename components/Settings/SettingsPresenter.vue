@@ -1,7 +1,7 @@
 <template>
     <div class="settings-presenter">
         <div class="header-root">
-            <div class="icon-holder" v-check-solt="$slots.icon">
+            <div class="icon-holder" v-check-solt="$slots.icon" aria-hidden="true">
                 <slot name="icon"></slot>
             </div>
             <div class="header-panel">

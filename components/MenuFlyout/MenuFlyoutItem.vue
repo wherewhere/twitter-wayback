@@ -1,7 +1,7 @@
 <template>
-    <component :is="tag" class="menu-flyout-item" tabindex="0" role="menuitem" :disabled="disabled"
-        :aria-disabled="disabled">
-        <component v-if="icon" class="icon-root" :is="icon" />
+    <component :is="tag" class="menu-flyout-item" role="menuitem" :tabindex="disabled ? -1 : 0" :disabled="disabled"
+        :aria-disabled="disabled || undefined">
+        <component v-if="icon" class="icon-root" :is="icon" aria-hidden="true" />
         <span class="text-block">{{ text }}</span>
         <slot></slot>
     </component>
@@ -57,21 +57,25 @@ a.menu-flyout-item:focus {
     cursor: pointer;
     transition: background-color colors.$control-faster-animation-duration ease-in-out;
 
-    &:not(:disabled) {
+    &:not(:disabled):not([aria-disabled="true"]) {
         &:hover {
             background: $menu-flyout-item-background-pointer-over;
             color: $menu-flyout-item-foreground-pointer-over;
+            border: none;
         }
 
         &:active {
             background: $menu-flyout-item-background-pressed;
             color: $menu-flyout-item-foreground-pressed;
+            border: none;
         }
     }
 
-    &:disabled {
+    &:disabled,
+    &[aria-disabled="true"] {
         background: $menu-flyout-item-background-disabled;
         color: $menu-flyout-item-foreground-disabled;
+        border: none;
     }
 
     .icon-root {

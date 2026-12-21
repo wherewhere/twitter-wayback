@@ -1,17 +1,18 @@
 <template>
     <div class="stack-vertical" style="row-gap: 8px; align-items: stretch;">
         <header class="header">
-            <div class="stack-horizontal">
+            <form class="stack-horizontal" @submit.prevent="getPosts(username, tweet)">
                 <input id="username" name="username" v-model="input" type="text" placeholder="wherewhere7"
-                    aria-label="Twitter username" @keyup.enter="() => getPosts(username, tweet)" style="flex: 1;" />
-                <button class="icon-button" title="Fetch" @click="() => getPosts(username, tweet)"
+                    autocomplete="on" aria-label="Twitter username" style="flex: 1;" />
+                <button class="icon-button" title="Fetch" aria-label="Fetch archived posts" type="submit"
                     :disabled="!username || isLoading">
-                    <ArrowRight16Regular />
+                    <ArrowRight16Regular aria-hidden="true" />
                 </button>
-                <button class="icon-button" title="Settings" @click="openSettingsFlyout">
-                    <Settings16Regular />
+                <button class="icon-button" title="Settings" aria-label="Open settings" type="button"
+                    @click="openSettingsFlyout">
+                    <Settings16Regular aria-hidden="true" />
                 </button>
-            </div>
+            </form>
         </header>
         <ContentDialog PrimaryButtonText="Save" CloseButtonText="Close" DefaultButton="Primary"
             aria-labelledby="settings" ref="dialog">
@@ -31,7 +32,7 @@
                             The Twitter username whose archived posts you want to view.
                         </span>
                     </template>
-                    <input name="username" v-model="username" type="text" placeholder="wherewhere7"
+                    <input name="username" v-model="username" type="text" placeholder="wherewhere7" autocomplete="on"
                         aria-labelledby="settings-username" aria-describedby="settings-username-description" />
                 </SettingsCard>
                 <SettingsCard>
@@ -207,10 +208,11 @@
         <main style="container-type: inline-size;" :aria-busy="isLoading">
             <FadeTransition>
                 <ProgressRing v-if="isLoading" class="refresh-ring" />
-                <ListView v-else-if="posts.length" class="masonry">
-                    <Post v-for="value in posts" :key="value.id.toString()" :post="value" :type="type" :check="check" />
+                <ListView v-else-if="posts.length" class="masonry" aria-label="Archived posts">
+                    <Post v-for="value in posts" :key="value.id.toString()" :post="value" :type="type" :check="check"
+                        role="listitem" />
                 </ListView>
-                <output v-else-if="error">
+                <output v-else-if="error" role="alert">
                     Error fetching posts:<br />
                     <span class="error">{{ error }}</span>
                 </output>
@@ -624,8 +626,9 @@ section {
 .header {
     height: 32px;
 
-    >div {
+    >form {
         position: fixed;
+        margin: 0;
         left: 8px;
         right: 8px;
         column-gap: 8px;
@@ -653,6 +656,9 @@ section {
 }
 
 .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 6px 7px;
 }
 

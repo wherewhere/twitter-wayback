@@ -56,8 +56,8 @@ async function contextmenu(event: MouseEvent) {
         menus.hideAll();
         style.value = {
             display: "block",
-            left: event.clientX,
-            top: event.clientY
+            left: `${event.clientX}px`,
+            top: `${event.clientY}px`
         };
         open.value = true;
         await nextTick();

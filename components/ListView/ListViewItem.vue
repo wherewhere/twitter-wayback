@@ -5,7 +5,7 @@
 </template>
 
 <script lang="ts" setup>
-const { tag = "div" } =defineProps<{
+const { tag = "div" } = defineProps<{
     selected?: boolean;
     tag?: string;
 }>();
@@ -75,11 +75,13 @@ $list-view-item-selection-indicator-disabled-brush: colors.$accent-fill-color-di
     &:hover {
         color: $list-view-item-foreground-pointer-over;
         background: $list-view-item-background-pointer-over;
+        border: none;
     }
 
     &:active {
         color: $list-view-item-foreground-pressed;
         background: $list-view-item-background-pressed;
+        border: none;
 
         &::before {
             transform: scaleY(0.625);
@@ -107,6 +109,7 @@ $list-view-item-selection-indicator-disabled-brush: colors.$accent-fill-color-di
 
     &:disabled {
         opacity: $list-view-item-disabled-theme-opacity;
+        border: none;
     }
 }
 </style>

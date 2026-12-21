@@ -12,17 +12,17 @@
                 </div>
             </div>
             <div class="command-space">
-                <button v-if="PrimaryButtonText" @click="() => close('Primary')"
+                <button v-if="PrimaryButtonText" type="button" @click="() => close('Primary')"
                     :class="['primary-button', getButtonStyle('Primary', DefaultButton)]"
                     :disabled="!IsPrimaryButtonEnabled">
                     {{ PrimaryButtonText }}
                 </button>
-                <button v-if="SecondaryButtonText" @click="() => close('Secondary')"
+                <button v-if="SecondaryButtonText" type="button" @click="() => close('Secondary')"
                     :class="['secondary-button', getButtonStyle('Secondary', DefaultButton)]"
                     :disabled="!IsSecondaryButtonEnabled">
                     {{ SecondaryButtonText }}
                 </button>
-                <button v-if="CloseButtonText" @click="() => close('None')"
+                <button v-if="CloseButtonText" type="button" @click="() => close('None')"
                     :class="['close-button', getButtonStyle('Close', DefaultButton)]">
                     {{ CloseButtonText }}
                 </button>
@@ -67,13 +67,14 @@ function close(result: ContentDialogResult) {
 
 function showAsync() {
     return new Promise<ContentDialogResult>(resolve => {
+        dialog.value!.returnValue = "None";
         dialog.value!.showModal();
         dialog.value!.addEventListener("close", ev => {
             const target = ev.target as HTMLDialogElement;
             if (target) {
                 resolve(target.returnValue as ContentDialogResult);
             }
-        });
+        }, { once: true });
     })
 }
 
