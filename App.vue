@@ -312,12 +312,6 @@ function setInput(username: string, tweet?: string) {
     input.value = username;
 }
 
-const sortOrder = shallowRef<"oldest" | "newest">("oldest");
-const fromDate = shallowRef<string>();
-const toDate = shallowRef<string>();
-
-const type = shallowRef<PostType>({});
-
 function setSeoMeta(username: string, tweet?: string) {
     meta.patch({
         // Basic SEO
@@ -332,7 +326,13 @@ function setSeoMeta(username: string, tweet?: string) {
     setInput(username, tweet);
 }
 
+const sortOrder = shallowRef<"oldest" | "newest">("oldest");
+const fromDate = shallowRef<string>();
+const toDate = shallowRef<string>();
+
+const type = ref<PostType>({});
 const check = ref<CheckType>({ live: true, saved: true });
+
 const settings = {
     get value() {
         class ParamArray<T extends string> extends Array<T> {
