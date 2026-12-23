@@ -1,26 +1,26 @@
 <template>
     <div class="settings-presenter">
         <div class="header-root">
-            <div class="icon-holder" v-check-solt="$slots.icon" aria-hidden="true">
+            <div class="icon-holder" v-check-slot="$slots.icon" aria-hidden="true">
                 <slot name="icon"></slot>
             </div>
             <div class="header-panel">
-                <span v-check-solt="$slots.header">
+                <span v-check-slot="$slots.header">
                     <slot name="header"></slot>
                 </span>
-                <span class="description" v-check-solt="$slots.description">
+                <span class="description" v-check-slot="$slots.description">
                     <slot name="description"></slot>
                 </span>
             </div>
         </div>
-        <div class="content-presenter" v-check-solt="$slots.default">
+        <div class="content-presenter" v-check-slot="$slots.default">
             <slot></slot>
         </div>
     </div>
 </template>
 
 <script lang="ts" setup>
-import vCheckSolt from "../../directives/checkSolt";
+import vCheckSlot from "../../directives/checkSlot";
 </script>
 
 <style lang="scss" scoped>

@@ -59,7 +59,7 @@
                 <MenuFlyoutItem v-for="user in usersList" :icon="Person16Regular" :text="user.username" tag="a"
                     :title="user.avatar.url" :href="user.avatar.save" target="_blank" rel="noopener noreferrer"
                     :disabled="check.live && !user.avatar.live">
-                    <span v-if="check.saved && user.avatar.saved !== undefined" class="status-icon" role="img"
+                    <span v-if="check.saved && isBoolean(user.avatar.saved)" class="status-icon" role="img"
                         :aria-label="user.avatar.saved ? 'Saved' : 'Not saved'">
                         <CheckmarkCircle12Filled v-if="user.avatar.saved" class="success-icon" />
                         <DismissCircle12Filled v-else-if="user.avatar.saved === false" class="error-icon" />
@@ -69,7 +69,7 @@
                 <MenuFlyoutItem v-for="media in mediaList" :icon="getMediaIcon(media.type)" :text="media.title" tag="a"
                     :title="media.url.url" :href="media.url.save" target="_blank" rel="noopener noreferrer"
                     :disabled="check.live && !media.url.live">
-                    <span v-if="check.saved && media.url.saved !== undefined" role="img"
+                    <span v-if="check.saved && isBoolean(media.url.saved)" class="status-icon" role="img"
                         :aria-label="media.url.saved ? 'Saved' : 'Not saved'">
                         <CheckmarkCircle12Filled v-if="media.url.saved" class="success-icon" />
                         <DismissCircle12Filled v-else-if="media.url.saved === false" class="error-icon" />
@@ -424,8 +424,12 @@ async function getCardAsync({ wayback, mimetype }: { wayback: string, mimetype: 
     return false;
 }
 
+function isBoolean(value?: boolean): value is boolean {
+    return typeof value === "boolean";
+}
+
 function matches(expected: boolean | undefined, actual: boolean | undefined) {
-    return expected === actual || expected === undefined || actual === undefined;
+    return expected === actual || !isBoolean(expected) || !isBoolean(actual);
 }
 
 const isShow = computed(() => {

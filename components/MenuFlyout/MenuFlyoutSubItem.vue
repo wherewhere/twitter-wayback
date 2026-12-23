@@ -9,7 +9,7 @@
             <ChevronRight12Regular class="sub-item-chevron" aria-hidden="true" />
         </button>
         <MenuFlyoutPresenter :id="subMenuId" :class="['sub-menu', { open }]" ref="presenter"
-            v-check-solt="$slots.default" @focusin="cancelHide" @keydown.left.prevent.stop="closeSubmenu"
+            v-check-slot="$slots.default" @focusin="cancelHide" @keydown.left.prevent.stop="closeSubmenu"
             @keydown.esc.prevent.stop="closeSubmenu">
             <slot></slot>
         </MenuFlyoutPresenter>
@@ -20,7 +20,7 @@
 import "../../types.ts";
 import { nextTick, onMounted, onUnmounted, shallowRef, useId, useTemplateRef, type Component } from "vue";
 import { anchorPositioningAsync, isAnchorNameSupported } from "../../helpers/polyfills.ts";
-import vCheckSolt from "../../directives/checkSolt.ts";
+import vCheckSlot from "../../directives/checkSlot.ts";
 import ChevronRight12Regular from "@fluentui/svg-icons/icons/chevron_right_12_regular.svg?component";
 import MenuFlyoutPresenter from "./MenuFlyoutPresenter.vue";
 
