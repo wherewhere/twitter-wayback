@@ -23,20 +23,20 @@ const isOn = defineModel<boolean>({ default: false });
 function keydown(event: KeyboardEvent) {
     switch (event.key) {
         case ' ':
-            event.preventDefault();
             isOn.value = !isOn.value;
             break;
         case "ArrowRight":
         case "ArrowUp":
-            event.preventDefault();
             isOn.value = true;
             break;
         case "ArrowLeft":
         case "ArrowDown":
-            event.preventDefault();
             isOn.value = false;
             break;
+        default:
+            return;
     }
+    event.preventDefault();
 }
 
 let suppressClick = false;

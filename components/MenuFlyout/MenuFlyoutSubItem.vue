@@ -1,15 +1,15 @@
 <template>
-    <div class="menu-flyout-sub-item" ref="flyout" @pointerenter.prevent="pointerenter"
-        @pointerleave.prevent="pointerleave" @focusout="focusout">
+    <div class="menu-flyout-sub-item" ref="flyout" @pointerenter="pointerenter" @pointerleave="pointerleave"
+        @focusout="focusout">
         <button class="root" role="menuitem" type="button" aria-haspopup="menu" :aria-expanded="open"
-            :aria-controls="subMenuId" ref="trigger" @click.prevent.stop="click"
-            @keydown.right.prevent.stop="openSubmenu" @keydown.esc="triggerEscape">
+            :aria-controls="subMenuId" ref="trigger" @click.stop="click" @keydown.right.prevent="openSubmenu"
+            @keydown.esc="triggerEscape">
             <component v-if="icon" class="icon-root" :is="icon" aria-hidden="true" />
             <span class="text-block">{{ text }}</span>
             <ChevronRight12Regular class="sub-item-chevron" aria-hidden="true" />
         </button>
         <MenuFlyoutPresenter :id="subMenuId" :class="['sub-menu', { open }]" ref="presenter"
-            v-check-slot="$slots.default" @focusin="cancelHide" @keydown.left.prevent.stop="closeSubmenu"
+            v-check-slot="$slots.default" @focusin="cancelHide" @keydown.left.prevent="closeSubmenu"
             @keydown.esc.prevent.stop="closeSubmenu">
             <slot></slot>
         </MenuFlyoutPresenter>
@@ -66,7 +66,7 @@ function focusout(event: FocusEvent) {
     }
 }
 
-async function click(event: PointerEvent) {
+async function click() {
     open.value = !open.value;
     await nextTick();
     if (open.value) {

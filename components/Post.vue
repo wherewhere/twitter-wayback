@@ -38,7 +38,7 @@
                             <div class="mime">{{ post.mimetype }}</div>
                         </div>
                         <a class="button icon-button" :href="post.wayback" target="_blank" rel="noopener noreferrer"
-                            aria-label="Open this archived snapshot in Web Archive" @click.stop @keydown.stop>
+                            aria-label="Open this archived snapshot in Web Archive" @click.stop>
                             <ExpandUpRight16Regular aria-hidden="true" />
                         </a>
                     </ListViewItem>
