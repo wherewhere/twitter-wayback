@@ -8,15 +8,13 @@
 .root {
     padding: 12px 16px;
 
-    :deep() {
-        p {
-            &:first-child {
-                margin-top: 0;
-            }
+    :deep(p) {
+        &:first-child {
+            margin-top: 0;
+        }
 
-            &:last-child {
-                margin-bottom: 0;
-            }
+        &:last-child {
+            margin-bottom: 0;
         }
     }
 }

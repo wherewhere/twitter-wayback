@@ -52,15 +52,7 @@ const {
     CloseButtonText?: string;
 }>();
 
-function getButtonStyle(currentButton: Exclude<ContentDialogResult, "None"> | "Close", defaultButton: ContentDialogResult | "Close") {
-    return currentButton === defaultButton ? "accent" : undefined;
-}
-
 const dialog = useTemplateRef("dialog");
-if (!isDialogElementSupported) {
-    onMounted(() => dialogPolyfillAsync(dialog.value!));
-}
-
 function close(result: ContentDialogResult) {
     dialog.value!.close(result);
 }
@@ -82,6 +74,10 @@ defineExpose({
     showAsync,
     hide: () => close("None")
 });
+
+if (!isDialogElementSupported) {
+    onMounted(() => dialogPolyfillAsync(dialog.value!));
+}
 </script>
 
 <style lang="scss" scoped>
@@ -138,5 +134,9 @@ defineExpose({
             max-width: 50%;
         }
     }
+}
+
+:global(:has(dialog.content-dialog[open])) {
+    overflow: hidden;
 }
 </style>

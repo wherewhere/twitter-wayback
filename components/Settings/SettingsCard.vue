@@ -19,7 +19,7 @@
 import SettingsPresenter from "./SettingsPresenter.vue";
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 @use "../../styles/colors";
 
 $settings-card-padding: 16px;
@@ -32,7 +32,7 @@ $settings-card-padding: 16px;
     border: 1px solid colors.$card-stroke-color-default;
     border-radius: colors.$control-corner-radius;
 
-    .clickable {
+    &.clickable {
         cursor: pointer;
 
         &:hover {

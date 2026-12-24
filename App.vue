@@ -19,7 +19,7 @@
             <template #title>
                 <h2 id="settings" class="unset">Settings</h2>
             </template>
-            <div class="stack-vertical" style="row-gap: 0.3rem;">
+            <div class="stack-vertical" style="row-gap: 3px;">
                 <SettingsCard>
                     <template #icon>
                         <Person20Regular />
