@@ -4,7 +4,9 @@
 @use "./blockquote";
 @use "./button";
 @use "./dialog";
+@use "./expander";
 @use "./input";
 @use "./options";
 
 @include dialog.dialog;
+@include expander.expander;

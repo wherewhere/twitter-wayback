@@ -1,0 +1,41 @@
+@use "sass:math";
+
+$canvas-size: 48;
+$frame-rate: 60;
+$delay-frames: 15;
+$rotation-frames: 10;
+$offset-frames: 9;
+$offset-distance: 2;
+
+$rotation-delay: math.div($delay-frames, $frame-rate) * 1s;
+$rotation-duration: math.div($rotation-frames, $frame-rate) * 1s;
+$offset-duration: math.div($offset-frames, $frame-rate) * 1s;
+$offset-percent: math.percentage(math.div($offset-distance, $canvas-size));
+
+$easing: cubic-bezier(.167, .167, 0, 1);
+
+@mixin normal-off {
+    transform-box: view-box;
+    transition: transform $rotation-duration $easing $rotation-delay,
+        translate $offset-duration $easing;
+}
+
+@mixin pressed-off {
+    translate: 0 (-$offset-percent);
+
+    @supports not (translate: 0) {
+        transform: translateY(-$offset-percent);
+    }
+}
+
+@mixin normal-on {
+    transform: rotate(180deg);
+}
+
+@mixin pressed-on {
+    translate: 0 $offset-percent;
+
+    @supports not (translate: 0) {
+        transform: rotate(180deg) translateY($offset-percent);
+    }
+}

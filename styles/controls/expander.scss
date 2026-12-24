@@ -49,7 +49,6 @@ $expander-content-border-thickness: 0 1px 1px 1px;
 
         summary {
             display: flex;
-            list-style: none;
             align-items: center;
             justify-content: space-between;
             background: $expander-header-background;
@@ -59,74 +58,21 @@ $expander-content-border-thickness: 0 1px 1px 1px;
             padding: $expander-header-padding;
             color: $expander-header-foreground;
 
-            .expand-collapse-chevron-border {
-                display: flex;
-                width: $expander-chevron-button-size;
-                height: $expander-chevron-button-size;
-                margin: $expander-chevron-margin;
-                border-radius: $control-corner-radius;
-                border: $expander-chevron-border-thickness solid $expander-chevron-border;
-                background: $expander-chevron-background;
-                align-items: center;
-                justify-content: center;
-
-                .expand-collapse-chevron-down,
-                .expand-collapse-chevron-up {
-                    width: $expander-chevron-glyph-size;
-                    height: $expander-chevron-glyph-size;
-                    fill: $expander-chevron-foreground;
-                }
-
-                .expand-collapse-chevron-up {
-                    display: none;
-                }
-            }
-
             &:not(:disabled) {
                 &:hover {
                     color: $expander-header-foreground-pointer-over;
                     border-color: $expander-header-border-pointer-over;
-
-                    .expand-collapse-chevron-border {
-                        background: $expander-chevron-background-pointer-over;
-                        border-color: $expander-chevron-border-pointer-over;
-
-                        .expand-collapse-chevron-down,
-                        .expand-collapse-chevron-up {
-                            fill: $expander-chevron-foreground-pointer-over;
-                        }
-                    }
                 }
 
                 &:active {
                     color: $expander-header-foreground-pressed;
                     border-color: $expander-header-border-pressed;
-
-                    .expand-collapse-chevron-border {
-                        background: $expander-chevron-background-pressed;
-                        border-color: $expander-chevron-border-pressed;
-
-                        .expand-collapse-chevron-down,
-                        .expand-collapse-chevron-up {
-                            fill: $expander-chevron-foreground-pressed;
-                        }
-                    }
                 }
             }
 
             &:disabled {
                 color: $expander-header-foreground-disabled;
                 border-color: $expander-header-border-disabled;
-
-                .expand-collapse-chevron-border {
-                    background: $expander-chevron-background;
-                    border-color: $expander-chevron-border;
-
-                    .expand-collapse-chevron-down,
-                    .expand-collapse-chevron-up {
-                        fill: $expander-chevron-foreground;
-                    }
-                }
             }
         }
 
@@ -140,16 +86,6 @@ $expander-content-border-thickness: 0 1px 1px 1px;
         &[open] {
             summary {
                 border-radius: converter.top-corner-radius-filter-converter($control-corner-radius);
-
-                .expand-collapse-chevron-border {
-                    .expand-collapse-chevron-down {
-                        display: none;
-                    }
-
-                    .expand-collapse-chevron-up {
-                        display: inline;
-                    }
-                }
             }
 
             &::details-content {
@@ -157,16 +93,6 @@ $expander-content-border-thickness: 0 1px 1px 1px;
                 transition: height 0.333s cubic-bezier($control-fast-out-slow-in-key-spline),
                     content-visibility 0.333s allow-discrete;
             }
-        }
-
-        .expander-content {
-            background: $expander-content-background;
-            border-radius: converter.bottom-corner-radius-filter-converter($control-corner-radius);
-            border-width: $expander-content-border-thickness;
-            border-style: solid;
-            border-color: $expander-content-border;
-            min-height: $expander-min-height;
-            padding: $expander-content-padding;
         }
     }
 }

@@ -30,6 +30,7 @@ const model = defineModel<T>();
 
 <style lang="scss" scoped>
 @use "../../styles/colors";
+@use "../../styles/animated/down";
 
 $combobox-dropdown-glyph-foreground: colors.$text-fill-color-secondary;
 $combobox-dropdown-glyph-foreground-disabled: colors.$text-fill-color-disabled;
@@ -60,6 +61,11 @@ $max-dropdown-height: 504px;
             color: $combobox-dropdown-glyph-foreground;
             fill: currentColor;
             pointer-events: none;
+            @include down.normal;
+        }
+
+        &:not(:disabled):active+.drop-down-glyph {
+            @include down.pressed;
         }
 
         @supports (appearance: base-select) {

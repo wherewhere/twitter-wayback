@@ -85,7 +85,7 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-@use "../styles/colors" as *;
+@use "../styles/colors";
 @use "../styles/controls/dialog";
 
 .dialog-space {
@@ -94,7 +94,7 @@ defineExpose({
     overflow: inherit;
     flex-direction: column;
     justify-content: space-between;
-    border-radius: $overlay-corner-radius;
+    border-radius: colors.$overlay-corner-radius;
 
     .content-scroll-viewer {
         flex: 1;
