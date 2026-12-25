@@ -79,15 +79,18 @@ $max-dropdown-height: 504px;
 
             &::picker(select) {
                 opacity: 0;
+                overflow-y: auto;
+                box-sizing: border-box;
                 appearance: base-select;
-                max-height: $max-dropdown-height;
+                max-height: min(#{$max-dropdown-height}, 100%);
                 color: $combobox-dropdown-foreground;
                 background: $combobox-dropdown-background;
                 border: $combobox-dropdown-border-thickness solid $combobox-dropdown-border;
                 border-radius: colors.$overlay-corner-radius;
                 padding: $combobox-dropdown-content-margin;
                 box-shadow: 0 0 16px rgba(0, 0, 0, .14);
-                transition: opacity colors.$control-faster-animation-duration linear;
+                transition: opacity colors.$control-fast-animation-duration cubic-bezier(colors.$control-fast-out-slow-in-key-spline);
+                scrollbar-width: thin;
             }
 
             &:open::picker(select) {

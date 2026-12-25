@@ -80,6 +80,7 @@ $menu-flyout-theme-min-height: 32px;
     box-shadow: 0 8px 16px rgba(0, 0, 0, .14);
     padding: $menu-flyout-presenter-theme-padding;
     border-radius: colors.$overlay-corner-radius;
+    scrollbar-width: thin;
     z-index: 10000;
 }
 </style>
